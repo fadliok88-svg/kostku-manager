@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kost-Fadli - Pantau Pembayaran & Cicilan Kost</title>
+    <title>KostKu Manager - Pantau Pembayaran & Cicilan Kost</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -71,7 +71,7 @@
                     <i class="fa-solid fa-building-user text-lg"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg sm:text-xl text-slate-900 leading-tight">Kost-Fadli</h1>
+                    <h1 class="font-bold text-lg sm:text-xl text-slate-900 leading-tight">KostKu Manager</h1>
                     <p class="text-xs text-slate-500 hidden sm:block">Pantau Tagihan & Cicilan Kamar Real-Time</p>
                 </div>
             </div>
@@ -302,21 +302,50 @@
             </div>
         </section>
 
-        <!-- Pengeluaran Kost / Utilities (Listrik, Air, WiFi, Sampah, Perbaikan) -->
+        <!-- Pengeluaran Kost / Utilities (Dengan Filter Bulan & Tahun Independen) -->
         <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="p-5 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
                         <i class="fa-solid fa-bolt-lightning text-orange-500"></i>
                         <span>Biaya Pengeluaran Kost (Utilities & Operasional)</span>
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Catat biaya listrik PLN, air PDAM, internet WiFi, iuran sampah, atau perawatan kost pada periode aktif</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Filter pengeluaran listrik PLN, air PDAM, WiFi, sampah, atau perawatan berdasarkan bulan & tahun</p>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="expense-filter-month" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-medium rounded-xl focus:ring-orange-500 focus:border-orange-500 px-3 py-2 cursor-pointer">
+                        <option value="all">Semua Bulan</option>
+                        <option value="0">Januari</option>
+                        <option value="1">Februari</option>
+                        <option value="2">Maret</option>
+                        <option value="3">April</option>
+                        <option value="4">Mei</option>
+                        <option value="5">Juni</option>
+                        <option value="6">Juli</option>
+                        <option value="7">Agustus</option>
+                        <option value="8">September</option>
+                        <option value="9">Oktober</option>
+                        <option value="10">November</option>
+                        <option value="11">Desember</option>
+                    </select>
+
+                    <select id="expense-filter-year" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-medium rounded-xl focus:ring-orange-500 focus:border-orange-500 px-3 py-2 cursor-pointer">
+                        <option value="all">Semua Tahun</option>
+                    </select>
+
+                    <button onclick="setExpenseToCurrentMonth()" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 transition cursor-pointer" title="Tampilkan Bulan Ini">
+                        Bulan Ini
+                    </button>
+
+                    <button onclick="setExpenseToAll()" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 transition cursor-pointer" title="Tampilkan Semua Pengeluaran">
+                        Semua
+                    </button>
+
                     <div id="expense-summary-badge" class="text-xs font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-3 py-2 rounded-xl">
                         0 Item • Rp 0
                     </div>
+
                     <button onclick="openExpenseModal()" class="px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-plus"></i>
                         <span>Catat Pengeluaran</span>
@@ -329,6 +358,7 @@
                     <thead>
                         <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
                             <th class="py-3.5 px-5">Tanggal</th>
+                            <th class="py-3.5 px-5">Periode</th>
                             <th class="py-3.5 px-5">Kategori Utilities</th>
                             <th class="py-3.5 px-5">Keterangan / Detail</th>
                             <th class="py-3.5 px-5 text-right">Biaya Keluar</th>
@@ -759,6 +789,10 @@
         // Filter khusus bagian Riwayat Pembayaran
         let historyFilterMonth = String(now.getMonth());
         let historyFilterYear = String(now.getFullYear());
+
+        // Filter khusus bagian Pengeluaran Utilities
+        let expenseFilterMonth = String(now.getMonth());
+        let expenseFilterYear = String(now.getFullYear());
 
         // Mode Tampilan Kartu Kamar ('detail' atau 'small')
         let roomLayoutMode = localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'detail';
@@ -1218,10 +1252,13 @@
             const yearSelect = document.getElementById('filter-year');
             const histMonthSelect = document.getElementById('history-filter-month');
             const histYearSelect = document.getElementById('history-filter-year');
+            const expMonthSelect = document.getElementById('expense-filter-month');
+            const expYearSelect = document.getElementById('expense-filter-year');
 
             const currentYear = now.getFullYear();
             yearSelect.innerHTML = '';
             histYearSelect.innerHTML = '<option value="all">Semua Tahun</option>';
+            expYearSelect.innerHTML = '<option value="all">Semua Tahun</option>';
 
             for (let y = currentYear - 2; y <= currentYear + 2; y++) {
                 const opt = document.createElement('option');
@@ -1233,12 +1270,19 @@
                 histOpt.value = String(y);
                 histOpt.textContent = y;
                 histYearSelect.appendChild(histOpt);
+
+                const expOpt = document.createElement('option');
+                expOpt.value = String(y);
+                expOpt.textContent = y;
+                expYearSelect.appendChild(expOpt);
             }
 
             monthSelect.value = selectedMonth;
             yearSelect.value = selectedYear;
             histMonthSelect.value = historyFilterMonth;
             histYearSelect.value = historyFilterYear;
+            expMonthSelect.value = expenseFilterMonth;
+            expYearSelect.value = expenseFilterYear;
 
             const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
             const todayFormatted = `${dayNames[now.getDay()]}, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
@@ -1249,6 +1293,8 @@
                 selectedMonth = parseInt(e.target.value, 10);
                 historyFilterMonth = String(selectedMonth);
                 histMonthSelect.value = historyFilterMonth;
+                expenseFilterMonth = String(selectedMonth);
+                expMonthSelect.value = expenseFilterMonth;
                 renderAll();
             });
 
@@ -1256,6 +1302,8 @@
                 selectedYear = parseInt(e.target.value, 10);
                 historyFilterYear = String(selectedYear);
                 histYearSelect.value = historyFilterYear;
+                expenseFilterYear = String(selectedYear);
+                expYearSelect.value = expenseFilterYear;
                 renderAll();
             });
 
@@ -1267,6 +1315,16 @@
             histYearSelect.addEventListener('change', (e) => {
                 historyFilterYear = e.target.value;
                 renderHistoryTable();
+            });
+
+            expMonthSelect.addEventListener('change', (e) => {
+                expenseFilterMonth = e.target.value;
+                renderExpenseTable();
+            });
+
+            expYearSelect.addEventListener('change', (e) => {
+                expenseFilterYear = e.target.value;
+                renderExpenseTable();
             });
 
             updateLayoutButtonsUI();
@@ -1283,6 +1341,11 @@
             historyFilterYear = String(selectedYear);
             document.getElementById('history-filter-month').value = historyFilterMonth;
             document.getElementById('history-filter-year').value = historyFilterYear;
+
+            expenseFilterMonth = String(selectedMonth);
+            expenseFilterYear = String(selectedYear);
+            document.getElementById('expense-filter-month').value = expenseFilterMonth;
+            document.getElementById('expense-filter-year').value = expenseFilterYear;
 
             renderAll();
             showToast(`Menampilkan periode berjalan: ${MONTH_NAMES[selectedMonth]} ${selectedYear}`, 'info');
@@ -1303,6 +1366,23 @@
             document.getElementById('history-filter-month').value = 'all';
             document.getElementById('history-filter-year').value = 'all';
             renderHistoryTable();
+        }
+
+        function setExpenseToCurrentMonth() {
+            const freshNow = new Date();
+            expenseFilterMonth = String(freshNow.getMonth());
+            expenseFilterYear = String(freshNow.getFullYear());
+            document.getElementById('expense-filter-month').value = expenseFilterMonth;
+            document.getElementById('expense-filter-year').value = expenseFilterYear;
+            renderExpenseTable();
+        }
+
+        function setExpenseToAll() {
+            expenseFilterMonth = 'all';
+            expenseFilterYear = 'all';
+            document.getElementById('expense-filter-month').value = 'all';
+            document.getElementById('expense-filter-year').value = 'all';
+            renderExpenseTable();
         }
 
         function setRoomLayout(mode) {
@@ -1328,24 +1408,88 @@
             }
         }
 
-        // --- 5. PERHITUNGAN STATUS PEMBAYARAN & JATUH TEMPO ---
+        // --- 5. PERHITUNGAN STATUS PEMBAYARAN, TUNGGAKAN & JATUH TEMPO ---
+        function getPreviousMonthsArrears(room, year, monthIndex) {
+            if (room.status === 'empty') return { totalArrears: 0, breakdown: [] };
+
+            const price = Number(room.price) || 0;
+            if (price <= 0) return { totalArrears: 0, breakdown: [] };
+
+            let earliestPeriod = getPeriodKey(year, monthIndex);
+            paymentsData.forEach(p => {
+                if (p.period && p.period < earliestPeriod) earliestPeriod = p.period;
+            });
+            expensesData.forEach(e => {
+                if (e.period && e.period < earliestPeriod) earliestPeriod = e.period;
+            });
+
+            const [startY, startM] = earliestPeriod.split('-').map(Number);
+            let cursorY = startY;
+            let cursorM = startM - 1;
+            let totalArrears = 0;
+            const breakdown = [];
+
+            while (cursorY < year || (cursorY === year && cursorM < monthIndex)) {
+                const pKey = getPeriodKey(cursorY, cursorM);
+                const paidInPeriod = paymentsData
+                    .filter(p => p.roomId === room.id && p.period === pKey)
+                    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+
+                const unpaidInPeriod = Math.max(0, price - paidInPeriod);
+                if (unpaidInPeriod > 0) {
+                    totalArrears += unpaidInPeriod;
+                    breakdown.push({
+                        period: pKey,
+                        label: `${MONTH_NAMES[cursorM]} ${cursorY}`,
+                        unpaid: unpaidInPeriod
+                    });
+                }
+
+                cursorM++;
+                if (cursorM > 11) {
+                    cursorM = 0;
+                    cursorY++;
+                }
+            }
+
+            return { totalArrears, breakdown };
+        }
+
         function getRoomPaymentSummary(room, periodKey) {
+            const [yStr, mStr] = periodKey.split('-');
+            const pYear = parseInt(yStr, 10);
+            const pMonthIdx = parseInt(mStr, 10) - 1;
+
             const roomPayments = paymentsData.filter(p => p.roomId === room.id && p.period === periodKey);
             const totalPaid = roomPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
             const price = Number(room.price) || 0;
-            const remaining = Math.max(0, price - totalPaid);
-            const percentage = price > 0 ? Math.min(100, Math.round((totalPaid / price) * 100)) : (totalPaid > 0 ? 100 : 0);
+
+            const arrearsInfo = getPreviousMonthsArrears(room, pYear, pMonthIdx);
+            const previousArrears = arrearsInfo.totalArrears;
+            const totalDue = price + previousArrears;
+
+            const remaining = Math.max(0, totalDue - totalPaid);
+            const percentage = totalDue > 0 ? Math.min(100, Math.round((totalPaid / totalDue) * 100)) : (totalPaid > 0 ? 100 : 0);
 
             let payStatus = 'unpaid';
             if (room.status === 'empty') {
                 payStatus = 'empty';
-            } else if (totalPaid >= price && price > 0) {
+            } else if (totalPaid >= totalDue && totalDue > 0) {
                 payStatus = 'paid';
             } else if (totalPaid > 0) {
                 payStatus = 'partial';
             }
 
-            return { totalPaid, remaining, percentage, payStatus, paymentsCount: roomPayments.length };
+            return {
+                totalPaid,
+                remaining,
+                percentage,
+                payStatus,
+                paymentsCount: roomPayments.length,
+                previousArrears,
+                arrearsBreakdown: arrearsInfo.breakdown,
+                totalDue
+            };
         }
 
         function getDueDateInfo(dueDay, payStatus) {
@@ -1403,7 +1547,7 @@
             renderStats(periodKey);
             renderRooms(periodKey);
             renderHistoryTable();
-            renderExpenseTable(periodKey);
+            renderExpenseTable();
         }
 
         function renderStats(periodKey) {
@@ -1568,8 +1712,9 @@
                     <!-- Info Harga & Kontak -->
                     <div class="mt-4 grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs">
                         <div>
-                            <span class="text-slate-400 block">Tarif Sewa / Bulan</span>
-                            <span class="font-bold text-slate-800 text-sm">${formatRupiah(room.price)}</span>
+                            <span class="text-slate-400 block">Total Tagihan Bulan Ini</span>
+                            <span class="font-bold text-slate-800 text-sm">${formatRupiah(summary.totalDue)}</span>
+                            ${summary.previousArrears > 0 ? `<span class="text-[10px] font-semibold text-rose-600 block mt-0.5">+ Tunggakan lalu ${formatRupiah(summary.previousArrears)}</span>` : ''}
                         </div>
                         <div>
                             <span class="text-slate-400 block">WhatsApp Penghuni</span>
@@ -1654,17 +1799,16 @@
                     </p>
 
                     <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                        <span class="font-semibold text-slate-700">${formatCompactRupiah(room.price)}</span>
+                        <span class="font-semibold text-slate-700" title="${summary.previousArrears > 0 ? `Termasuk tunggakan ${formatRupiah(summary.previousArrears)}` : ''}">${formatCompactRupiah(summary.totalDue)}${summary.previousArrears > 0 ? ' <span class="text-rose-600 font-bold">+Tgk</span>' : ''}</span>
                         ${dueInfo ? `<span class="text-[10px] px-1.5 py-0.5 rounded border ${dueInfo.badgeClass}">${dueInfo.shortLabel}</span>` : ''}
                     </div>
                 </div>
 
-                <!-- 3 Tombol Ikon Mini -->
                 <div class="mt-3 pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5">
-                    <button onclick="${room.status === 'empty' ? `openEditModal('${room.id}')` : `openPaymentModal('${room.id}')`}" class="py-1.5 rounded-lg ${room.status === 'empty' ? 'bg-slate-100 text-slate-400' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'} text-xs flex items-center justify-center transition cursor-pointer" title="${room.status === 'empty' ? 'Kamar Kosong' : 'Bayar / Cicil'}">
+                    <button onclick="${room.status === 'empty' ? `openEditModal('${room.id}')` : `openPaymentModal('${room.id}')`}" class="py-1.5 rounded-lg ${room.status === 'empty' ? 'bg-slate-100 text-slate-400' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'} text-xs flex items-center justify-center transition cursor-pointer" title="${room.status === 'empty' ? 'Kamar Kosong' : 'Input Bayar / Cicil'}">
                         <i class="fa-solid fa-money-bill-wave"></i>
                     </button>
-                    <button onclick="${room.status === 'empty' ? `openEditModal('${room.id}')` : `sendWhatsAppReminder('${room.id}')`}" class="py-1.5 rounded-lg ${room.status === 'empty' ? 'bg-slate-100 text-slate-400' : 'bg-green-50 hover:bg-green-100 text-green-700 border border-green-200'} text-xs flex items-center justify-center transition cursor-pointer" title="Kirim WA">
+                    <button onclick="${room.status === 'empty' ? `openEditModal('${room.id}')` : `sendWhatsAppReminder('${room.id}')`}" class="py-1.5 rounded-lg ${room.status === 'empty' ? 'bg-slate-100 text-slate-400' : 'bg-green-50 hover:bg-green-100 text-green-700 border border-green-200'} text-xs flex items-center justify-center transition cursor-pointer" title="${room.status === 'empty' ? 'Kamar Kosong' : 'Kirim WA'}">
                         <i class="fa-brands fa-whatsapp"></i>
                     </button>
                     <button onclick="openEditModal('${room.id}')" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center transition cursor-pointer" title="Edit Kamar">
@@ -1753,11 +1897,20 @@
             return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md border ${colorClasses}"><i class="fa-solid ${iconClass}"></i> ${escapeHtml(category)}</span>`;
         }
 
-        function renderExpenseTable(periodKey = getPeriodKey(selectedYear, selectedMonth)) {
+        function renderExpenseTable() {
             const tbody = document.getElementById('expense-table-body');
             const summaryBadge = document.getElementById('expense-summary-badge');
 
-            const filtered = expensesData.filter(item => item.period === periodKey);
+            const filtered = expensesData.filter(item => {
+                if (!item.period) return false;
+                const [y, m] = item.period.split('-');
+                const mIdxStr = String(parseInt(m, 10) - 1);
+
+                const matchYear = (expenseFilterYear === 'all') || (y === expenseFilterYear);
+                const matchMonth = (expenseFilterMonth === 'all') || (mIdxStr === expenseFilterMonth);
+                return matchYear && matchMonth;
+            });
+
             filtered.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             const totalExpense = filtered.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
@@ -1766,9 +1919,9 @@
             if (filtered.length === 0) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="5" class="py-8 px-5 text-center text-slate-400 text-xs">
+                        <td colspan="6" class="py-8 px-5 text-center text-slate-400 text-xs">
                             <i class="fa-solid fa-bolt text-xl mb-1.5 block text-slate-300"></i>
-                            Belum ada pengeluaran utilities (Listrik, Air, WiFi, dll) yang dicatat pada periode ${MONTH_NAMES[selectedMonth]} ${selectedYear}.
+                            Belum ada pengeluaran utilities (Listrik, Air, WiFi, dll) pada filter bulan/tahun yang dipilih.
                         </td>
                     </tr>
                 `;
@@ -1779,6 +1932,11 @@
                 <tr class="hover:bg-slate-50/80 transition">
                     <td class="py-3.5 px-5 whitespace-nowrap text-xs font-medium text-slate-700">
                         ${formatDisplayDate(item.date)}
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap">
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-orange-50 text-orange-700 border border-orange-100">
+                            ${formatPeriodLabel(item.period)}
+                        </span>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         ${getCategoryBadgeHtml(item.category)}
@@ -2029,18 +2187,20 @@
 
             const periodKey = getPeriodKey(selectedYear, selectedMonth);
             const summary = getRoomPaymentSummary(room, periodKey);
-            currentModalRemaining = summary.remaining > 0 ? summary.remaining : room.price;
+            currentModalRemaining = summary.remaining > 0 ? summary.remaining : summary.totalDue;
 
             document.getElementById('pay-room-id').value = room.id;
             document.getElementById('pay-modal-subtitle').textContent = `${room.name} • ${room.tenantName} (${MONTH_NAMES[selectedMonth]} ${selectedYear})`;
-            document.getElementById('pay-summary-total').textContent = formatRupiah(room.price);
+            document.getElementById('pay-summary-total').innerHTML = summary.previousArrears > 0
+                ? `${formatRupiah(summary.totalDue)} <span class="block text-[10px] font-normal text-rose-600">(Sewa ${formatRupiah(room.price)} + Tunggakan ${formatRupiah(summary.previousArrears)})</span>`
+                : formatRupiah(room.price);
             document.getElementById('pay-summary-paid').textContent = formatRupiah(summary.totalPaid);
             document.getElementById('pay-summary-remaining').textContent = formatRupiah(summary.remaining);
 
             document.getElementById('pay-amount').value = summary.remaining > 0 ? summary.remaining : '';
             document.getElementById('pay-date').value = formatDateInput(new Date());
             document.getElementById('pay-note').value = summary.remaining > 0
-                ? (summary.totalPaid > 0 ? 'Pelunasan Sisa Sewa' : 'Pembayaran Sewa Kost')
+                ? (summary.previousArrears > 0 ? 'Bayar Sewa + Tunggakan' : (summary.totalPaid > 0 ? 'Pelunasan Sisa Sewa' : 'Pembayaran Sewa Kost'))
                 : 'Pembayaran Tambahan';
 
             const modal = document.getElementById('payment-modal');
@@ -2081,18 +2241,41 @@
             }
 
             const periodKey = getPeriodKey(selectedYear, selectedMonth);
-            const newPayment = {
-                id: 'pay-' + Date.now(),
-                roomId: room.id,
-                roomName: room.name,
-                tenantName: room.tenantName,
-                period: periodKey,
-                amount,
-                date,
-                note
-            };
+            let remainingToAllocate = amount;
 
-            paymentsData.push(newPayment);
+            // Alokasikan pembayaran ke tunggakan bulan sebelumnya terlebih dahulu agar status bulan lalu ikut lunas
+            const arrearsInfo = getPreviousMonthsArrears(room, selectedYear, selectedMonth);
+            arrearsInfo.breakdown.forEach(item => {
+                if (remainingToAllocate <= 0) return;
+                const payForArrear = Math.min(remainingToAllocate, item.unpaid);
+                if (payForArrear > 0) {
+                    paymentsData.push({
+                        id: 'pay-tgk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                        roomId: room.id,
+                        roomName: room.name,
+                        tenantName: room.tenantName,
+                        period: item.period,
+                        amount: payForArrear,
+                        date,
+                        note: `${note} (Pelunasan Tunggakan ${item.label})`
+                    });
+                    remainingToAllocate -= payForArrear;
+                }
+            });
+
+            if (remainingToAllocate > 0) {
+                paymentsData.push({
+                    id: 'pay-' + Date.now(),
+                    roomId: room.id,
+                    roomName: room.name,
+                    tenantName: room.tenantName,
+                    period: periodKey,
+                    amount: remainingToAllocate,
+                    date,
+                    note
+                });
+            }
+
             saveData(true);
             closePaymentModal();
             renderAll();
@@ -2133,7 +2316,7 @@
             }
         });
 
-        // --- 11. PENGINGAT WHATSAPP OTOMATIS (3 KONDISI) ---
+        // --- 11. PENGINGAT WHATSAPP OTOMATIS (3 KONDISI + RINCIAN TUNGGAKAN) ---
         function sendWhatsAppReminder(roomId) {
             const room = roomsData.find(r => r.id === roomId);
             if (!room || room.status === 'empty') return;
@@ -2149,13 +2332,17 @@
             const periodLabel = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
             const summary = getRoomPaymentSummary(room, periodKey);
 
+            const arrearsText = summary.previousArrears > 0
+                ? `\n• Sewa ${periodLabel}: ${formatRupiah(room.price)}\n• Tunggakan Bulan Sebelumnya: *${formatRupiah(summary.previousArrears)}*`
+                : '';
+
             let message = '';
             if (summary.payStatus === 'paid') {
-                message = `Halo Kak *${room.tenantName}* (${room.name}),\n\nTerima kasih! Pembayaran kost periode *${periodLabel}* sebesar *${formatRupiah(room.price)}* sudah *LUNAS*.\n\nSalam,\nPengelola KostKu`;
+                message = `Halo Kak *${room.tenantName}* (${room.name}),\n\nTerima kasih! Pembayaran kost periode *${periodLabel}* sebesar *${formatRupiah(summary.totalDue)}* sudah *LUNAS*.\n\nSalam,\nPengelola KostKu`;
             } else if (summary.payStatus === 'partial') {
-                message = `Halo Kak *${room.tenantName}* (${room.name}),\n\nBerikut rincian pembayaran kost periode *${periodLabel}*:\n• Total Sewa: ${formatRupiah(room.price)}\n• Sudah Masuk (Cicilan): *${formatRupiah(summary.totalPaid)}*\n• Sisa Tagihan: *${formatRupiah(summary.remaining)}*\n\nMohon konfirmasinya jika ada pelunasan ya Kak. Terima kasih!`;
+                message = `Halo Kak *${room.tenantName}* (${room.name}),\n\nBerikut rincian pembayaran kost periode *${periodLabel}*:${arrearsText}\n• Total Tagihan: *${formatRupiah(summary.totalDue)}*\n• Sudah Masuk (Cicilan): *${formatRupiah(summary.totalPaid)}*\n• Sisa Tagihan: *${formatRupiah(summary.remaining)}*\n\nMohon konfirmasinya jika ada pelunasan ya Kak. Terima kasih!`;
             } else {
-                message = `Halo Kak *${room.tenantName}* (${room.name}),\n\nSekadar mengingatkan untuk tagihan sewa kost periode *${periodLabel}* sebesar *${formatRupiah(room.price)}* (Jatuh tempo tanggal *${room.dueDay} ${periodLabel}*).\n\nJika sudah transfer mohon kirimkan buktinya ya Kak. Terima kasih!`;
+                message = `Halo Kak *${room.tenantName}* (${room.name}),\n\nSekadar mengingatkan untuk tagihan sewa kost periode *${periodLabel}* sebesar *${formatRupiah(summary.totalDue)}*${summary.previousArrears > 0 ? ` (termasuk tunggakan bulan sebelumnya sebesar *${formatRupiah(summary.previousArrears)}*)` : ''} (Jatuh tempo tanggal *${room.dueDay} ${periodLabel}*).\n\nJika sudah transfer mohon kirimkan buktinya ya Kak. Terima kasih!`;
             }
 
             const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
