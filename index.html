@@ -1,14 +1,19 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KostKu Manager — Pantau Tagihan & Cicilan Kamar</title>
+    <title>KostKu Manager — Pantau Tagihan & Cicilan Kamar Real-Time</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
-            darkMode: 'class'
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
         };
     </script>
     <!-- Google Fonts: Inter -->
@@ -24,35 +29,17 @@
         html.dark body {
             background: linear-gradient(135deg, #0b1120 0%, #0f172a 55%, #111827 100%);
         }
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        html.dark ::-webkit-scrollbar-track {
-            background: #0f172a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        html.dark ::-webkit-scrollbar-thumb {
-            background: #334155;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        /* Animasi halus untuk toast & modal */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        html.dark ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        html.dark ::-webkit-scrollbar-thumb { background: #334155; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         @keyframes fadeInScale {
             from { opacity: 0; transform: scale(0.96); }
             to { opacity: 1; transform: scale(1); }
         }
-        .modal-animate {
-            animation: fadeInScale 0.2s ease-out forwards;
-        }
+        .modal-animate { animation: fadeInScale 0.2s ease-out forwards; }
     </style>
 </head>
 <body class="text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col">
@@ -61,35 +48,34 @@
     <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
     <!-- Header / Navbar -->
-    <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 shadow-xs transition-colors">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/25">
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/80 border-b border-indigo-100/80 dark:border-slate-800 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-indigo-300/40 dark:shadow-indigo-950/60 shrink-0">
                     <i class="fa-solid fa-building-user text-lg"></i>
                 </div>
-                <div>
-                    <h1 class="font-extrabold text-lg sm:text-xl bg-gradient-to-r from-indigo-700 via-violet-700 to-cyan-600 dark:from-indigo-400 dark:via-violet-400 dark:to-cyan-300 bg-clip-text text-transparent leading-tight">KostKu Manager</h1>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Pantau Tagihan & Cicilan Kamar Real-Time</p>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-lg sm:text-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-cyan-600 dark:from-indigo-400 dark:via-violet-400 dark:to-cyan-400 bg-clip-text text-transparent leading-tight truncate">KostKu Manager</h1>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Pantau Tagihan & Cicilan Kamar Real-Time</p>
                 </div>
             </div>
 
-            <!-- Status Real-Time, Dark Mode, Sync Cloud & Info Tanggal -->
-            <div class="flex items-center gap-2 sm:gap-2.5">
-                <div id="today-badge" class="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100/90 dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700">
-                    <i class="fa-regular fa-calendar text-indigo-600 dark:text-indigo-400"></i>
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100/80 dark:bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700">
+                    <i class="fa-regular fa-calendar text-indigo-500 dark:text-indigo-400"></i>
                     <span id="today-date-text">Memuat tanggal...</span>
                 </div>
 
                 <!-- Tombol Switch Dark Mode / Light Mode -->
-                <button onclick="toggleTheme()" id="theme-toggle-btn" title="Ganti Tema Terang / Gelap" class="w-9 h-9 rounded-full flex items-center justify-center border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                <button onclick="toggleTheme()" id="theme-toggle-btn" title="Ganti Mode Terang / Gelap" class="w-9 h-9 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-slate-700 text-slate-600 dark:text-amber-400 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition cursor-pointer">
                     <i id="theme-toggle-icon" class="fa-solid fa-moon text-sm"></i>
                 </button>
 
-                <!-- Indikator Status Sinkronisasi Cloud -->
-                <button onclick="openSyncModal()" id="sync-status-btn" title="Pengaturan Sinkronisasi Antar Perangkat" class="flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100">
+                <!-- Tombol Status Sinkronisasi Cloud -->
+                <button onclick="openSyncModal()" id="sync-status-btn" title="Pengaturan Sinkronisasi Antar Perangkat" class="flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100">
                     <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                     <span id="sync-status-text">Menyambungkan...</span>
-                    <i class="fa-solid fa-cloud-arrow-up text-[11px] ml-0.5 opacity-75"></i>
+                    <i class="fa-solid fa-cloud text-[11px] ml-0.5 opacity-75"></i>
                 </button>
             </div>
         </div>
@@ -98,10 +84,10 @@
     <!-- Main Content -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-        <!-- Filter Periode & Kontrol -->
-        <section class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <!-- Filter Periode Tagihan -->
+        <section class="bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h2 class="text-base font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                <h2 class="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
                     <i class="fa-solid fa-calendar-check text-indigo-600 dark:text-indigo-400"></i>
                     <span>Periode Tagihan Kamar</span>
                 </h2>
@@ -133,23 +119,21 @@
             </div>
         </section>
 
-        <!-- Ringkasan Statistik (5 Kartu Dengan Aksen Warna Lembut) -->
+        <!-- Ringkasan Statistik (5 Kartu Beraksen Lembut) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
-            <!-- Kamar Terisi -->
-            <div class="bg-gradient-to-br from-white to-blue-50/80 dark:from-slate-900 dark:to-blue-950/30 p-4 rounded-2xl border border-blue-200/70 dark:border-blue-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-blue-50/90 to-white dark:from-slate-800/90 dark:to-slate-900 p-4 rounded-2xl border border-blue-200/70 dark:border-blue-900/50 shadow-xs flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-door-open"></i>
                 </div>
                 <div class="min-w-0 flex-1">
                     <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kamar Terisi</p>
-                    <p id="stat-occupied" class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 leading-snug">0 / 4</p>
-                    <p id="stat-empty-note" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Semua kamar aktif</p>
+                    <p id="stat-occupied" class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 leading-snug">0 / 0</p>
+                    <p id="stat-empty-note" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Memuat data...</p>
                 </div>
             </div>
 
-            <!-- Pemasukan Masuk -->
-            <div class="bg-gradient-to-br from-white to-emerald-50/80 dark:from-slate-900 dark:to-emerald-950/30 p-4 rounded-2xl border border-emerald-200/70 dark:border-emerald-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-emerald-50/90 to-white dark:from-slate-800/90 dark:to-slate-900 p-4 rounded-2xl border border-emerald-200/70 dark:border-emerald-900/50 shadow-xs flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-wallet"></i>
                 </div>
                 <div class="min-w-0 flex-1">
@@ -159,33 +143,30 @@
                 </div>
             </div>
 
-            <!-- Biaya Pengeluaran Kost -->
-            <div class="bg-gradient-to-br from-white to-orange-50/80 dark:from-slate-900 dark:to-orange-950/30 p-4 rounded-2xl border border-orange-200/70 dark:border-orange-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-amber-50/90 to-white dark:from-slate-800/90 dark:to-slate-900 p-4 rounded-2xl border border-amber-200/70 dark:border-amber-900/50 shadow-xs flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 text-amber-600 dark:text-amber-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-bolt"></i>
                 </div>
                 <div class="min-w-0 flex-1">
                     <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pengeluaran</p>
-                    <p id="stat-expense-amount" class="text-base sm:text-[17px] font-extrabold text-orange-600 dark:text-orange-400 mt-0.5 leading-snug break-words">Rp 0</p>
+                    <p id="stat-expense-amount" class="text-base sm:text-[17px] font-extrabold text-amber-600 dark:text-amber-400 mt-0.5 leading-snug break-words">Rp 0</p>
                     <p id="stat-expense-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">0 Item Utilities</p>
                 </div>
             </div>
 
-            <!-- Laba Bersih Bulan Ini -->
-            <div class="bg-gradient-to-br from-white to-indigo-50/90 dark:from-slate-900 dark:to-indigo-950/40 p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-indigo-50/90 to-white dark:from-slate-800/90 dark:to-slate-900 p-4 rounded-2xl border border-indigo-200/70 dark:border-indigo-900/50 shadow-xs flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-sack-dollar"></i>
                 </div>
                 <div class="min-w-0 flex-1">
                     <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Laba Bersih</p>
-                    <p id="stat-net-profit" class="text-base sm:text-[17px] font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5 leading-snug break-words">Rp 0</p>
+                    <p id="stat-net-profit" class="text-base sm:text-[17px] font-extrabold text-indigo-700 dark:text-indigo-400 mt-0.5 leading-snug break-words">Rp 0</p>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Masuk - Pengeluaran</p>
                 </div>
             </div>
 
-            <!-- Total Sisa Tagihan -->
-            <div class="bg-gradient-to-br from-white to-rose-50/80 dark:from-slate-900 dark:to-rose-950/30 p-4 rounded-2xl border border-rose-200/70 dark:border-rose-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3 sm:col-span-2 lg:col-span-1">
-                <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-rose-50/90 to-white dark:from-slate-800/90 dark:to-slate-900 p-4 rounded-2xl border border-rose-200/70 dark:border-rose-900/50 shadow-xs flex items-start gap-3 sm:col-span-2 lg:col-span-1">
+                <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 text-rose-600 dark:text-rose-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
                 </div>
                 <div class="min-w-0 flex-1">
@@ -196,7 +177,7 @@
             </div>
         </section>
 
-        <!-- Daftar Kamar Kost (Dinamis + View Switcher Detail / Small Ikon) -->
+        <!-- Daftar Kamar Kost -->
         <section class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3 flex-wrap">
@@ -204,21 +185,19 @@
                         <i class="fa-solid fa-bed text-indigo-600 dark:text-indigo-400"></i>
                         <span id="rooms-section-title">Status Kamar Kost</span>
                     </h2>
-                    <span id="period-label-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800">
+                    <span id="period-label-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                         Periode Aktif
                     </span>
                 </div>
 
-                <!-- Kontrol Aksi Kamar: Tambah Kamar & Pengubah Layout -->
                 <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-                    <button onclick="openAddRoomModal()" class="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-semibold rounded-xl shadow-sm shadow-indigo-500/20 transition flex items-center gap-1.5 cursor-pointer">
+                    <button onclick="openAddRoomModal()" class="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-plus"></i>
                         <span>Tambah Kamar</span>
                     </button>
 
-                    <!-- Pengubah Layout: Detail Ikon vs Small Ikon -->
                     <div class="inline-flex items-center bg-slate-200/80 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-                        <button id="btn-view-detail" onclick="setRoomLayout('detail')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-sm">
+                        <button id="btn-view-detail" onclick="setRoomLayout('detail')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white dark:bg-slate-700 text-indigo-700 dark:text-white shadow-xs">
                             <i class="fa-solid fa-table-list"></i>
                             <span>Detail Ikon</span>
                         </button>
@@ -233,8 +212,8 @@
             <div id="rooms-container" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
         </section>
 
-        <!-- Riwayat Pembayaran & Cicilan (Dengan Filter Bulan Independen) -->
-        <section class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <!-- Riwayat Pembayaran & Cicilan -->
+        <section class="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
             <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -245,7 +224,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <select id="history-filter-month" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl focus:ring-indigo-500 focus:border-indigo-500 px-3 py-2 cursor-pointer">
+                    <select id="history-filter-month" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl px-3 py-2 cursor-pointer">
                         <option value="all">Semua Bulan</option>
                         <option value="0">Januari</option>
                         <option value="1">Februari</option>
@@ -261,7 +240,7 @@
                         <option value="11">Desember</option>
                     </select>
 
-                    <select id="history-filter-year" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl focus:ring-indigo-500 focus:border-indigo-500 px-3 py-2 cursor-pointer">
+                    <select id="history-filter-year" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl px-3 py-2 cursor-pointer">
                         <option value="all">Semua Tahun</option>
                     </select>
 
@@ -273,7 +252,7 @@
                         Semua
                     </button>
 
-                    <div id="history-summary-badge" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3 py-2 rounded-xl">
+                    <div id="history-summary-badge" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 px-3 py-2 rounded-xl">
                         0 Transaksi • Rp 0
                     </div>
                 </div>
@@ -282,7 +261,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                        <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                             <th class="py-3.5 px-5">Tgl Bayar</th>
                             <th class="py-3.5 px-5">Periode Tagihan</th>
                             <th class="py-3.5 px-5">Kamar & Penghuni</th>
@@ -296,19 +275,19 @@
             </div>
         </section>
 
-        <!-- Pengeluaran Kost / Utilities (Dengan Filter Bulan & Tahun Independen) -->
-        <section class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+        <!-- Pengeluaran Kost / Utilities -->
+        <section class="bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs overflow-hidden">
             <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                        <i class="fa-solid fa-bolt-lightning text-orange-500"></i>
+                        <i class="fa-solid fa-bolt-lightning text-amber-500"></i>
                         <span>Biaya Pengeluaran Kost (Utilities & Operasional)</span>
                     </h2>
                     <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Filter pengeluaran listrik PLN, air PDAM, WiFi, sampah, atau perawatan berdasarkan bulan & tahun</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <select id="expense-filter-month" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl focus:ring-orange-500 focus:border-orange-500 px-3 py-2 cursor-pointer">
+                    <select id="expense-filter-month" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl px-3 py-2 cursor-pointer">
                         <option value="all">Semua Bulan</option>
                         <option value="0">Januari</option>
                         <option value="1">Februari</option>
@@ -324,7 +303,7 @@
                         <option value="11">Desember</option>
                     </select>
 
-                    <select id="expense-filter-year" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl focus:ring-orange-500 focus:border-orange-500 px-3 py-2 cursor-pointer">
+                    <select id="expense-filter-year" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl px-3 py-2 cursor-pointer">
                         <option value="all">Semua Tahun</option>
                     </select>
 
@@ -336,11 +315,11 @@
                         Semua
                     </button>
 
-                    <div id="expense-summary-badge" class="text-xs font-semibold text-orange-700 dark:text-orange-300 bg-orange-50 dark:bg-orange-950/60 border border-orange-200 dark:border-orange-800 px-3 py-2 rounded-xl">
+                    <div id="expense-summary-badge" class="text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-3 py-2 rounded-xl">
                         0 Item • Rp 0
                     </div>
 
-                    <button onclick="openExpenseModal()" class="px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
+                    <button onclick="openExpenseModal()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-plus"></i>
                         <span>Catat Pengeluaran</span>
                     </button>
@@ -350,7 +329,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                        <tr class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                             <th class="py-3.5 px-5">Tanggal</th>
                             <th class="py-3.5 px-5">Periode</th>
                             <th class="py-3.5 px-5">Kategori Utilities</th>
@@ -373,10 +352,12 @@
         </div>
     </footer>
 
-    <!-- Modal 1: Tambah Kamar Baru -->
+    <!-- ========================================== -->
+    <!-- MODAL 1: TAMBAH KAMAR BARU                 -->
+    <!-- ========================================== -->
     <div id="add-room-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
                 <h3 class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <i class="fa-solid fa-door-closed text-indigo-600 dark:text-indigo-400"></i>
                     <span>Tambah Kamar Baru</span>
@@ -388,33 +369,33 @@
             <form id="add-room-form" class="p-6 space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nama / Nomor Kamar</label>
-                    <input type="text" id="add-room-name" required placeholder="Contoh: Kamar 05" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                    <input type="text" id="add-room-name" required placeholder="Contoh: Kamar 05" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white focus:ring-2 focus:ring-indigo-500">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Status Awal</label>
-                    <select id="add-room-status" onchange="toggleAddTenantFields()" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                    <select id="add-room-status" onchange="toggleAddTenantFields()" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white">
                         <option value="occupied">Terisi (Ada Penghuni)</option>
-                        <option value="empty">Kosong</option>
+                        <option value="empty">Kosong (Belum Dihuni)</option>
                     </select>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Harga / Bln (Rp)</label>
-                        <input type="number" id="add-room-price" min="0" step="10000" value="800000" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Harga Sewa / Bln (Rp)</label>
+                        <input type="number" id="add-room-price" min="0" step="10000" value="400000" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Tgl Jatuh Tempo</label>
-                        <input type="number" id="add-room-due" min="1" max="31" value="5" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                        <input type="number" id="add-room-due" min="1" max="31" value="5" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                 </div>
-                <div id="add-tenant-fields-group" class="space-y-4">
+                <div id="add-tenant-fields-group" class="space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nama Penghuni</label>
-                        <input type="text" id="add-tenant-name" placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="add-tenant-name" placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nomor WhatsApp</label>
-                        <input type="tel" id="add-tenant-phone" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                        <input type="tel" id="add-tenant-phone" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                 </div>
                 <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
@@ -425,10 +406,12 @@
         </div>
     </div>
 
-    <!-- Modal 2: Edit Kamar -->
+    <!-- ========================================== -->
+    <!-- MODAL 2: EDIT DATA KAMAR & HARGA PER BULAN -->
+    <!-- ========================================== -->
     <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden modal-animate max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between shrink-0">
                 <h3 id="edit-modal-title" class="font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <i class="fa-solid fa-pen-to-square text-indigo-600 dark:text-indigo-400"></i>
                     <span>Edit Kamar</span>
@@ -437,41 +420,55 @@
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <form id="edit-room-form" class="p-6 space-y-4">
+            <form id="edit-room-form" class="p-6 space-y-4 overflow-y-auto">
                 <input type="hidden" id="edit-room-id">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nama / Nomor Kamar</label>
-                    <input type="text" id="edit-room-name" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                    <input type="text" id="edit-room-name" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Status Kamar</label>
-                    <select id="edit-room-status" onchange="toggleTenantFields()" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500">
+                    <select id="edit-room-status" onchange="toggleTenantFields()" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white">
                         <option value="occupied">Terisi (Ada Penghuni)</option>
-                        <option value="empty">Kosong</option>
+                        <option value="empty">Kosong (Belum Dihuni)</option>
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Harga / Bln (Rp)</label>
-                        <input type="number" id="edit-room-price" min="0" step="10000" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+
+                <!-- Harga Sewa Default & Harga Khusus Periode Terpilih -->
+                <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 space-y-3">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Harga Default / Bln</label>
+                            <input type="number" id="edit-room-price" min="0" step="1000" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">Tgl Jatuh Tempo</label>
+                            <input type="number" id="edit-room-due" min="1" max="31" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Tgl Jatuh Tempo</label>
-                        <input type="number" id="edit-room-due" min="1" max="31" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                    <div class="pt-2 border-t border-indigo-200/60 dark:border-indigo-800/60">
+                        <label id="edit-period-price-label" class="block text-[11px] font-bold text-indigo-700 dark:text-indigo-300 uppercase tracking-wider mb-1">
+                            Harga Khusus Periode Ini (Opsional)
+                        </label>
+                        <input type="number" id="edit-room-period-price" min="0" step="1000" placeholder="Kosongkan jika sama dengan default" class="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 rounded-xl text-sm font-semibold text-indigo-700 dark:text-indigo-300">
+                        <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
+                            Isi jika harga sewa bulan ini berbeda (contoh: November harga lama tanpa +60rb). Tidak mengubah harga bulan lainnya!
+                        </p>
                     </div>
                 </div>
-                <div id="tenant-fields-group" class="space-y-4">
+
+                <div id="tenant-fields-group" class="space-y-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nama Penghuni</label>
-                        <input type="text" id="edit-tenant-name" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="edit-tenant-name" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nomor WhatsApp</label>
-                        <input type="tel" id="edit-tenant-phone" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+                        <input type="tel" id="edit-tenant-phone" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                 </div>
                 <div class="pt-3 flex items-center justify-between gap-2 border-t border-slate-100 dark:border-slate-800">
-                    <button type="button" onclick="promptDeleteRoom()" class="px-3.5 py-2.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl border border-rose-200 dark:border-rose-800 transition flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" onclick="promptDeleteRoom()" class="px-3.5 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl border border-rose-200 dark:border-rose-800 transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-trash-can"></i>
                         <span>Hapus</span>
                     </button>
@@ -484,7 +481,9 @@
         </div>
     </div>
 
-    <!-- Modal 3: Pembayaran / Cicilan -->
+    <!-- ========================================== -->
+    <!-- MODAL 3: PEMBAYARAN / CICILAN              -->
+    <!-- ========================================== -->
     <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden modal-animate">
             <div class="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between">
@@ -493,7 +492,7 @@
                         <i class="fa-solid fa-money-bill-wave"></i>
                         <span>Input Pembayaran / Cicilan</span>
                     </h3>
-                    <p id="pay-modal-subtitle" class="text-xs text-emerald-100 mt-0.5">-</p>
+                    <p id="pay-modal-subtitle" class="text-xs text-emerald-100 mt-0.5">Kamar</p>
                 </div>
                 <button onclick="closePaymentModal()" class="text-emerald-100 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-emerald-700/60 transition cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
@@ -501,10 +500,10 @@
             </div>
             <form id="payment-form" class="p-6 space-y-4">
                 <input type="hidden" id="pay-room-id">
-                <div class="bg-slate-50 dark:bg-slate-800 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs">
+                <div class="bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5 text-xs">
                     <div class="flex justify-between text-slate-600 dark:text-slate-300">
                         <span>Total Tagihan:</span>
-                        <span id="pay-summary-total" class="font-semibold text-slate-900 dark:text-white text-right">Rp 0</span>
+                        <span id="pay-summary-total" class="font-semibold text-slate-900 dark:text-white">Rp 0</span>
                     </div>
                     <div class="flex justify-between text-emerald-600 dark:text-emerald-400">
                         <span>Sudah Dibayar:</span>
@@ -517,22 +516,22 @@
                 </div>
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Nominal Bayar (Rp)</label>
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">Nominal (Rp)</label>
                         <div class="flex gap-1.5">
                             <button type="button" onclick="fillHalfRemaining()" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 cursor-pointer">50% Sisa</button>
                             <button type="button" onclick="fillFullRemaining()" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 cursor-pointer">Lunas</button>
                         </div>
                     </div>
-                    <input type="number" id="pay-amount" required min="1000" step="1000" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-emerald-500">
+                    <input type="number" id="pay-amount" required min="1000" step="1000" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Tanggal Bayar</label>
-                        <input type="date" id="pay-date" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        <input type="date" id="pay-date" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Catatan</label>
-                        <input type="text" id="pay-note" placeholder="TF / Cash / Cicilan" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-emerald-500">
+                        <input type="text" id="pay-note" placeholder="DP / Cicilan / TF" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                 </div>
                 <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
@@ -543,59 +542,63 @@
         </div>
     </div>
 
-    <!-- Modal 4: Input Pengeluaran Utilities -->
+    <!-- ========================================== -->
+    <!-- MODAL 4: PENGELUARAN KOST (UTILITIES)      -->
+    <!-- ========================================== -->
     <div id="expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-orange-600 text-white flex items-center justify-between">
+            <div class="px-6 py-4 bg-amber-600 text-white flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-base flex items-center gap-2">
                         <i class="fa-solid fa-bolt"></i>
                         <span>Catat Pengeluaran Kost</span>
                     </h3>
-                    <p id="expense-modal-subtitle" class="text-xs text-orange-100 mt-0.5">Periode Aktif</p>
+                    <p id="expense-modal-subtitle" class="text-xs text-amber-100 mt-0.5">Periode Aktif</p>
                 </div>
-                <button onclick="closeExpenseModal()" class="text-orange-100 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-orange-700/60 transition cursor-pointer">
+                <button onclick="closeExpenseModal()" class="text-amber-100 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-amber-700/60 transition cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
             <form id="expense-form" class="p-6 space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Kategori</label>
-                    <select id="expense-category" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm font-medium focus:ring-2 focus:ring-orange-500">
-                        <option value="Listrik PLN">Listrik PLN / Token</option>
-                        <option value="Air PDAM">Air PDAM / Pompa</option>
-                        <option value="Internet WiFi">Internet / WiFi Kost</option>
-                        <option value="Kebersihan & Sampah">Kebersihan & Sampah</option>
-                        <option value="Perbaikan & Maintenance">Perbaikan & Maintenance</option>
-                        <option value="Lainnya">Operasional Lainnya</option>
+                    <select id="expense-category" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-medium text-slate-900 dark:text-white">
+                        <option value="Listrik PLN">⚡ Listrik PLN / Token</option>
+                        <option value="Air PDAM">💧 Air PDAM / Pompa</option>
+                        <option value="Internet WiFi">📶 Internet / WiFi Kost</option>
+                        <option value="Kebersihan & Sampah">🧹 Kebersihan & Iuran Sampah</option>
+                        <option value="Perbaikan & Maintenance">🛠️ Perbaikan / Maintenance</option>
+                        <option value="Lainnya">📦 Operasional Lainnya</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Nominal Biaya (Rp)</label>
-                    <input type="number" id="expense-amount" required min="500" step="500" placeholder="350000" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white focus:ring-2 focus:ring-orange-500">
+                    <input type="number" id="expense-amount" required min="500" step="500" class="w-full px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Tanggal</label>
-                        <input type="date" id="expense-date" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-orange-500">
+                        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Tanggal Keluar</label>
+                        <input type="date" id="expense-date" required class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Keterangan</label>
-                        <input type="text" id="expense-note" placeholder="Token listrik induk" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white rounded-xl text-sm focus:ring-2 focus:ring-orange-500">
+                        <input type="text" id="expense-note" placeholder="Misal: Token listrik" class="w-full px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm text-slate-900 dark:text-white">
                     </div>
                 </div>
                 <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100 dark:border-slate-800">
                     <button type="button" onclick="closeExpenseModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer">Batal</button>
-                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-xs transition cursor-pointer">Simpan</button>
+                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 rounded-xl shadow-xs transition cursor-pointer">Simpan Pengeluaran</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- Modal 5: Konfirmasi Hapus -->
+    <!-- ========================================== -->
+    <!-- MODAL 5: KONFIRMASI HAPUS                  -->
+    <!-- ========================================== -->
     <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-700 p-6 text-center space-y-4 modal-animate">
-            <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-xl">
+            <div class="w-12 h-12 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-xl">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
             <div>
@@ -609,18 +612,20 @@
         </div>
     </div>
 
-    <!-- Modal 6: Pengaturan Sinkronisasi Cloud -->
+    <!-- ========================================== -->
+    <!-- MODAL 6: PENGATURAN SINKRONISASI CLOUD     -->
+    <!-- ========================================== -->
     <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
         <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-indigo-700 text-white flex items-center justify-between">
+            <div class="px-6 py-4 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-between">
                 <div>
                     <h3 class="font-bold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-cloud"></i>
-                        <span>Sinkronisasi Cloud</span>
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>Sinkronisasi Cloud Real-Time</span>
                     </h3>
-                    <p class="text-xs text-indigo-100 mt-0.5">Terhubung otomatis ke Firebase</p>
+                    <p class="text-xs text-indigo-100 mt-0.5">Firebase Realtime Database</p>
                 </div>
-                <button onclick="closeSyncModal()" class="text-indigo-100 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-indigo-800/60 transition cursor-pointer">
+                <button onclick="closeSyncModal()" class="text-indigo-100 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/10 transition cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -628,15 +633,15 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">Kode Ruang Sinkronisasi</label>
                     <div class="flex gap-2">
-                        <input type="text" id="sync-code-input" class="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-semibold text-slate-800 dark:text-white focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="sync-code-input" class="flex-1 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl text-sm font-mono font-semibold text-slate-800 dark:text-white">
                         <button type="button" onclick="saveSyncCode()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer">Simpan</button>
                     </div>
                 </div>
                 <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
                     <div class="text-xs text-slate-500 dark:text-slate-400">
-                        Terakhir sinkron: <span id="last-sync-time" class="font-semibold text-slate-700 dark:text-slate-200">Baru saja</span>
+                        Terakhir sinkron: <span id="last-sync-time" class="font-semibold text-slate-700 dark:text-slate-200">-</span>
                     </div>
-                    <button type="button" onclick="pullDataFromCloud(true)" class="px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold rounded-xl border border-emerald-200 dark:border-emerald-800 transition flex items-center gap-1.5 cursor-pointer">
+                    <button type="button" onclick="forceManualSync()" class="px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-xs font-semibold rounded-xl border border-emerald-200 dark:border-emerald-800 transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-arrows-rotate"></i>
                         <span>Sinkron Sekarang</span>
                     </button>
@@ -645,6 +650,9 @@
         </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC                           -->
+    <!-- ========================================== -->
     <script>
         const STORAGE_KEYS = {
             ROOMS: 'kostku_rooms_v1',
@@ -659,6 +667,10 @@
         const CLOUD_API_BASE = 'https://kostku-1ba30-default-rtdb.asia-southeast1.firebasedatabase.app/kostku_rooms';
         const DEFAULT_SYNC_CODE = 'kost-fadli88-utama';
 
+        let activeSyncCode = localStorage.getItem(STORAGE_KEYS.SYNC_CODE) || DEFAULT_SYNC_CODE;
+        let isSyncing = false;
+        let cloudSyncInterval = null;
+
         const MONTH_NAMES = [
             'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
             'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
@@ -667,22 +679,21 @@
         const now = new Date();
         let selectedMonth = now.getMonth();
         let selectedYear = now.getFullYear();
+
         let historyFilterMonth = String(now.getMonth());
         let historyFilterYear = String(now.getFullYear());
         let expenseFilterMonth = String(now.getMonth());
         let expenseFilterYear = String(now.getFullYear());
+
         let roomLayoutMode = localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'detail';
-        let activeSyncCode = localStorage.getItem(STORAGE_KEYS.SYNC_CODE) || DEFAULT_SYNC_CODE;
 
         let roomsData = [];
         let paymentsData = [];
         let expensesData = [];
         let currentModalRemaining = 0;
         let pendingConfirmAction = null;
-        let isSyncing = false;
-        let cloudSyncInterval = null;
 
-        // --- TEMA DARK / LIGHT MODE ---
+        // --- TEMA DARK / LIGHT ---
         function applyTheme(theme) {
             const htmlEl = document.documentElement;
             const iconEl = document.getElementById('theme-toggle-icon');
@@ -708,147 +719,94 @@
             showToast(nextTheme === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif', 'info');
         }
 
-        // --- HELPER ---
-        function formatRupiah(num) {
-            return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
-        }
-
-        function formatCompactRupiah(num) {
-            const val = Number(num) || 0;
-            if (val >= 1000000) {
-                const jt = val / 1000000;
-                return 'Rp ' + (Number.isInteger(jt) ? jt : jt.toFixed(1).replace('.', ',')) + ' jt';
+        // --- HARGA SEWA PER PERIODE (SNAPSHOT) ---
+        function getRoomPriceForPeriod(room, periodKey) {
+            if (room.priceHistory && Object.prototype.hasOwnProperty.call(room.priceHistory, periodKey)) {
+                return Number(room.priceHistory[periodKey]) || 0;
             }
-            if (val >= 1000) return 'Rp ' + Math.round(val / 1000) + ' rb';
-            return 'Rp ' + val;
+            return Number(room.price) || 0;
         }
 
-        function getPeriodKey(year, monthIndex) {
-            return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
-        }
-
-        function formatPeriodLabel(periodStr) {
-            if (!periodStr || !periodStr.includes('-')) return periodStr || '-';
-            const [y, m] = periodStr.split('-');
-            return `${MONTH_NAMES[parseInt(m, 10) - 1] || m} ${y}`;
-        }
-
-        function formatDateInput(dateObj) {
-            return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-        }
-
-        function formatDisplayDate(dateStr) {
-            if (!dateStr) return '-';
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
-            return `${parseInt(parts[2], 10)} ${MONTH_NAMES[parseInt(parts[1], 10) - 1]?.slice(0, 3) || parts[1]} ${parts[0]}`;
-        }
-
-        function formatWhatsAppPhone(phone) {
-            if (!phone) return '';
-            let clean = phone.replace(/\D/g, '');
-            if (clean.startsWith('0')) clean = '62' + clean.slice(1);
-            else if (!clean.startsWith('62')) clean = '62' + clean;
-            return clean;
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const toast = document.createElement('div');
-            const bg = { success: 'bg-emerald-600', info: 'bg-indigo-600', warning: 'bg-amber-600', error: 'bg-rose-600' };
-            const ic = { success: 'fa-circle-check', info: 'fa-circle-info', warning: 'fa-triangle-exclamation', error: 'fa-circle-xmark' };
-            toast.className = `${bg[type] || bg.success} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium pointer-events-auto modal-animate`;
-            toast.innerHTML = `<i class="fa-solid ${ic[type] || ic.success}"></i><span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        // --- DATA LOKAL & FIREBASE ---
+        // --- DATA LOKAL & CLOUD ---
         function loadDataFromLocal() {
             try {
-                const sr = localStorage.getItem(STORAGE_KEYS.ROOMS);
-                if (sr) {
-                    roomsData = JSON.parse(sr);
-                    paymentsData = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYMENTS) || '[]');
-                    expensesData = JSON.parse(localStorage.getItem(STORAGE_KEYS.EXPENSES) || '[]');
-                } else {
-                    roomsData = [
-                        { id: 'r1', name: 'Kamar 01', status: 'occupied', tenantName: 'Penghuni 1', tenantPhone: '', price: 800000, dueDay: 5 },
-                        { id: 'r2', name: 'Kamar 02', status: 'occupied', tenantName: 'Penghuni 2', tenantPhone: '', price: 800000, dueDay: 5 },
-                        { id: 'r3', name: 'Kamar 03', status: 'empty', tenantName: '', tenantPhone: '', price: 800000, dueDay: 1 },
-                        { id: 'r4', name: 'Kamar 04', status: 'empty', tenantName: '', tenantPhone: '', price: 800000, dueDay: 1 }
-                    ];
-                    paymentsData = [];
-                    expensesData = [];
-                }
-            } catch (e) {
+                const savedRooms = localStorage.getItem(STORAGE_KEYS.ROOMS);
+                const savedPayments = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
+                const savedExpenses = localStorage.getItem(STORAGE_KEYS.EXPENSES);
+
+                roomsData = savedRooms ? JSON.parse(savedRooms) : [];
+                paymentsData = savedPayments ? JSON.parse(savedPayments) : [];
+                expensesData = savedExpenses ? JSON.parse(savedExpenses) : [];
+            } catch (err) {
                 roomsData = [];
                 paymentsData = [];
                 expensesData = [];
             }
         }
 
-        function saveData(pushCloud = true) {
-            const ts = Date.now();
+        function saveData(triggerCloudPush = true) {
+            const timestamp = Date.now();
             localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(roomsData));
             localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(paymentsData));
             localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expensesData));
-            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, String(ts));
-            if (pushCloud) pushDataToCloud(ts);
+            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, String(timestamp));
+            if (triggerCloudPush) pushDataToCloud(timestamp);
         }
 
-        function getCloudUrl() {
-            const safeKey = (activeSyncCode || DEFAULT_SYNC_CODE).trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-            return `${CLOUD_API_BASE}/${encodeURIComponent(safeKey)}.json`;
+        function getSanitizedSyncCode() {
+            return (activeSyncCode || DEFAULT_SYNC_CODE).trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
         }
 
-        function updateSyncUI(state, textVal) {
+        function getCloudEndpointUrl() {
+            return `${CLOUD_API_BASE}/${encodeURIComponent(getSanitizedSyncCode())}.json`;
+        }
+
+        function updateSyncUI(state, customText = '') {
             const btn = document.getElementById('sync-status-btn');
             const dot = document.getElementById('sync-status-dot');
-            const txt = document.getElementById('sync-status-text');
-            if (!btn || !dot || !txt) return;
+            const text = document.getElementById('sync-status-text');
+            if (!btn || !dot || !text) return;
+
             if (state === 'online') {
-                btn.className = 'flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+                btn.className = 'flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
                 dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                txt.textContent = textVal || 'Cloud Aktif';
+                text.textContent = customText || 'Cloud Aktif';
             } else if (state === 'syncing') {
-                btn.className = 'flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
+                btn.className = 'flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800';
                 dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-ping';
-                txt.textContent = textVal || 'Sinkron...';
+                text.textContent = customText || 'Sinkronisasi...';
             } else {
-                btn.className = 'flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800';
+                btn.className = 'flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-amber-50 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800';
                 dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-                txt.textContent = textVal || 'Mode Lokal';
+                text.textContent = customText || 'Mode Lokal';
             }
         }
 
-        async function pushDataToCloud(ts = Date.now()) {
+        async function pushDataToCloud(timestamp = Date.now()) {
             if (isSyncing) return;
             isSyncing = true;
             updateSyncUI('syncing', 'Menyimpan...');
             try {
-                const res = await fetch(getCloudUrl(), {
+                const payload = {
+                    updatedAt: timestamp,
+                    rooms: roomsData,
+                    payments: paymentsData,
+                    expenses: expensesData
+                };
+                const res = await fetch(getCloudEndpointUrl(), {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ updatedAt: ts, rooms: roomsData, payments: paymentsData, expenses: expensesData })
+                    body: JSON.stringify(payload)
                 });
                 if (res.ok) {
                     updateSyncUI('online', 'Cloud Aktif');
                     const d = new Date();
                     const el = document.getElementById('last-sync-time');
-                    if (el) el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
-                } else updateSyncUI('offline', 'Mode Lokal');
-            } catch (e) {
+                    if (el) el.textContent = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+                } else {
+                    updateSyncUI('offline', 'Mode Lokal');
+                }
+            } catch (err) {
                 updateSyncUI('offline', 'Mode Lokal');
             } finally {
                 isSyncing = false;
@@ -857,45 +815,44 @@
 
         async function pullDataFromCloud(isManual = false) {
             if (isSyncing) return;
-            if (isManual) updateSyncUI('syncing', 'Menarik...');
+            if (isManual) updateSyncUI('syncing', 'Menarik Data...');
             try {
-                const res = await fetch(`${getCloudUrl()}?t=${Date.now()}`, { cache: 'no-store' });
+                const res = await fetch(`${getCloudEndpointUrl()}?t=${Date.now()}`, { cache: 'no-store' });
                 if (res.ok) {
-                    const data = await res.json();
-                    if (data && Array.isArray(data.rooms)) {
-                        const localTs = parseInt(localStorage.getItem(STORAGE_KEYS.LAST_UPDATED) || '0', 10);
-                        const cloudTs = parseInt(data.updatedAt || '0', 10);
+                    const cloudData = await res.json();
+                    if (cloudData && Array.isArray(cloudData.rooms)) {
+                        const localUpdated = parseInt(localStorage.getItem(STORAGE_KEYS.LAST_UPDATED) || '0', 10);
+                        const cloudUpdated = parseInt(cloudData.updatedAt || '0', 10);
                         const isLocalEmpty = paymentsData.length === 0 && expensesData.length === 0;
-                        const hasCloudHistory = (Array.isArray(data.payments) && data.payments.length > 0) || (Array.isArray(data.expenses) && data.expenses.length > 0);
-                        if (cloudTs > localTs || isManual || (isLocalEmpty && hasCloudHistory)) {
-                            roomsData = data.rooms;
-                            paymentsData = Array.isArray(data.payments) ? data.payments : [];
-                            expensesData = Array.isArray(data.expenses) ? data.expenses : [];
+
+                        if (cloudUpdated > localUpdated || isManual || (isLocalEmpty && ((cloudData.payments && cloudData.payments.length > 0) || (cloudData.expenses && cloudData.expenses.length > 0)))) {
+                            roomsData = cloudData.rooms;
+                            paymentsData = Array.isArray(cloudData.payments) ? cloudData.payments : [];
+                            expensesData = Array.isArray(cloudData.expenses) ? cloudData.expenses : [];
                             localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(roomsData));
                             localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(paymentsData));
                             localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expensesData));
-                            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, String(cloudTs || Date.now()));
+                            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, String(cloudUpdated || Date.now()));
                             renderAll();
-                            if (isManual) showToast(`Data ditarik! (${paymentsData.length} pembayaran, ${expensesData.length} pengeluaran)`, 'success');
-                        } else if (isManual) {
-                            showToast(`Terhubung ke Cloud (${paymentsData.length} pembayaran, ${expensesData.length} pengeluaran). Jika kosong, klik "Semua" di filter tabel.`, 'info');
+                            if (isManual) showToast(`Sinkron berhasil: ${paymentsData.length} bayar, ${expensesData.length} pengeluaran`, 'success');
                         }
-                    } else if (isManual) {
-                        showToast('Data di ruang Cloud ini kosong. Pastikan Kode Ruang = kost-fadli88-utama', 'warning');
                     }
                     updateSyncUI('online', 'Cloud Aktif');
                     const d = new Date();
                     const el = document.getElementById('last-sync-time');
-                    if (el) el.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
-                } else updateSyncUI('offline', 'Mode Lokal');
-            } catch (e) {
+                    if (el) el.textContent = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+                } else {
+                    updateSyncUI('offline', 'Mode Lokal');
+                }
+            } catch (err) {
                 updateSyncUI('offline', 'Mode Lokal');
+                if (isManual) showToast('Gagal terhubung ke Firebase.', 'warning');
             }
         }
 
         function startAutoCloudSync() {
-            const fc = document.getElementById('footer-sync-code');
-            if (fc) fc.textContent = activeSyncCode;
+            const footerSync = document.getElementById('footer-sync-code');
+            if (footerSync) footerSync.textContent = activeSyncCode;
             pullDataFromCloud(false);
             if (cloudSyncInterval) clearInterval(cloudSyncInterval);
             cloudSyncInterval = setInterval(() => {
@@ -903,7 +860,80 @@
             }, 4000);
         }
 
-        // --- KONTROL PERIODE ---
+        function openSyncModal() {
+            document.getElementById('sync-code-input').value = activeSyncCode;
+            const modal = document.getElementById('sync-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSyncModal() {
+            const modal = document.getElementById('sync-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveSyncCode() {
+            const newCode = document.getElementById('sync-code-input').value.trim();
+            if (!newCode) return;
+            activeSyncCode = newCode;
+            localStorage.setItem(STORAGE_KEYS.SYNC_CODE, activeSyncCode);
+            document.getElementById('footer-sync-code').textContent = activeSyncCode;
+            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, '0');
+            closeSyncModal();
+            pullDataFromCloud(true);
+        }
+
+        function forceManualSync() {
+            pullDataFromCloud(true);
+        }
+
+        // --- HELPER ---
+        function formatRupiah(num) { return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID'); }
+        function formatCompactRupiah(num) {
+            const val = Number(num) || 0;
+            if (val >= 1000000) return 'Rp ' + (val / 1000000).toFixed(1).replace('.0', '').replace('.', ',') + ' jt';
+            if (val >= 1000) return 'Rp ' + Math.round(val / 1000) + ' rb';
+            return 'Rp ' + val;
+        }
+        function getPeriodKey(year, monthIndex) { return `${year}-${String(monthIndex + 1).padStart(2, '0')}`; }
+        function formatPeriodLabel(periodStr) {
+            if (!periodStr || !periodStr.includes('-')) return periodStr || '-';
+            const [y, m] = periodStr.split('-');
+            return `${MONTH_NAMES[parseInt(m, 10) - 1] || m} ${y}`;
+        }
+        function formatDateInput(d) {
+            return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+        }
+        function formatDisplayDate(str) {
+            if (!str) return '-';
+            const p = str.split('-');
+            if (p.length !== 3) return str;
+            return `${parseInt(p[2],10)} ${MONTH_NAMES[parseInt(p[1],10)-1]?.slice(0,3) || p[1]} ${p[0]}`;
+        }
+        function formatWhatsAppPhone(phone) {
+            if (!phone) return '';
+            let clean = phone.replace(/\D/g, '');
+            if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+            else if (!clean.startsWith('62')) clean = '62' + clean;
+            return clean;
+        }
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const colors = { success: 'bg-emerald-600', info: 'bg-indigo-600', warning: 'bg-amber-600', error: 'bg-rose-600' };
+            const t = document.createElement('div');
+            t.className = `${colors[type] || colors.success} text-white px-4 py-3 rounded-xl shadow-lg text-xs font-medium pointer-events-auto modal-animate`;
+            t.textContent = msg;
+            container.appendChild(t);
+            setTimeout(() => { t.remove(); }, 3000);
+        }
+
+        // --- FILTER CONTROLS ---
         function initPeriodControls() {
             const mSel = document.getElementById('filter-month');
             const ySel = document.getElementById('filter-year');
@@ -916,7 +946,6 @@
             ySel.innerHTML = '';
             hySel.innerHTML = '<option value="all">Semua Tahun</option>';
             eySel.innerHTML = '<option value="all">Semua Tahun</option>';
-
             for (let y = curY - 2; y <= curY + 2; y++) {
                 ySel.add(new Option(y, y));
                 hySel.add(new Option(y, String(y)));
@@ -930,46 +959,39 @@
             emSel.value = expenseFilterMonth;
             eySel.value = expenseFilterYear;
 
-            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            document.getElementById('today-date-text').textContent = `${days[now.getDay()]}, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${curY}`;
+            const days = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+            document.getElementById('today-date-text').textContent = `${days[now.getDay()]}, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
             document.getElementById('footer-year').textContent = curY;
 
-            mSel.addEventListener('change', (e) => {
+            mSel.onchange = e => {
                 selectedMonth = parseInt(e.target.value, 10);
-                historyFilterMonth = String(selectedMonth);
-                hmSel.value = historyFilterMonth;
-                expenseFilterMonth = String(selectedMonth);
-                emSel.value = expenseFilterMonth;
+                historyFilterMonth = String(selectedMonth); hmSel.value = historyFilterMonth;
+                expenseFilterMonth = String(selectedMonth); emSel.value = expenseFilterMonth;
                 renderAll();
-            });
-            ySel.addEventListener('change', (e) => {
+            };
+            ySel.onchange = e => {
                 selectedYear = parseInt(e.target.value, 10);
-                historyFilterYear = String(selectedYear);
-                hySel.value = historyFilterYear;
-                expenseFilterYear = String(selectedYear);
-                eySel.value = expenseFilterYear;
+                historyFilterYear = String(selectedYear); hySel.value = historyFilterYear;
+                expenseFilterYear = String(selectedYear); eySel.value = expenseFilterYear;
                 renderAll();
-            });
-            hmSel.addEventListener('change', (e) => { historyFilterMonth = e.target.value; renderHistoryTable(); });
-            hySel.addEventListener('change', (e) => { historyFilterYear = e.target.value; renderHistoryTable(); });
-            emSel.addEventListener('change', (e) => { expenseFilterMonth = e.target.value; renderExpenseTable(); });
-            eySel.addEventListener('change', (e) => { expenseFilterYear = e.target.value; renderExpenseTable(); });
+            };
+            hmSel.onchange = e => { historyFilterMonth = e.target.value; renderHistoryTable(); };
+            hySel.onchange = e => { historyFilterYear = e.target.value; renderHistoryTable(); };
+            emSel.onchange = e => { expenseFilterMonth = e.target.value; renderExpenseTable(); };
+            eySel.onchange = e => { expenseFilterYear = e.target.value; renderExpenseTable(); };
 
             updateLayoutButtonsUI();
         }
 
         function resetToCurrentPeriod() {
             const f = new Date();
-            selectedMonth = f.getMonth();
-            selectedYear = f.getFullYear();
+            selectedMonth = f.getMonth(); selectedYear = f.getFullYear();
             document.getElementById('filter-month').value = selectedMonth;
             document.getElementById('filter-year').value = selectedYear;
-            historyFilterMonth = String(selectedMonth);
-            historyFilterYear = String(selectedYear);
+            historyFilterMonth = String(selectedMonth); historyFilterYear = String(selectedYear);
             document.getElementById('history-filter-month').value = historyFilterMonth;
             document.getElementById('history-filter-year').value = historyFilterYear;
-            expenseFilterMonth = String(selectedMonth);
-            expenseFilterYear = String(selectedYear);
+            expenseFilterMonth = String(selectedMonth); expenseFilterYear = String(selectedYear);
             document.getElementById('expense-filter-month').value = expenseFilterMonth;
             document.getElementById('expense-filter-year').value = expenseFilterYear;
             renderAll();
@@ -977,33 +999,26 @@
 
         function setHistoryToCurrentMonth() {
             const f = new Date();
-            historyFilterMonth = String(f.getMonth());
-            historyFilterYear = String(f.getFullYear());
+            historyFilterMonth = String(f.getMonth()); historyFilterYear = String(f.getFullYear());
             document.getElementById('history-filter-month').value = historyFilterMonth;
             document.getElementById('history-filter-year').value = historyFilterYear;
             renderHistoryTable();
         }
-
         function setHistoryToAll() {
-            historyFilterMonth = 'all';
-            historyFilterYear = 'all';
+            historyFilterMonth = 'all'; historyFilterYear = 'all';
             document.getElementById('history-filter-month').value = 'all';
             document.getElementById('history-filter-year').value = 'all';
             renderHistoryTable();
         }
-
         function setExpenseToCurrentMonth() {
             const f = new Date();
-            expenseFilterMonth = String(f.getMonth());
-            expenseFilterYear = String(f.getFullYear());
+            expenseFilterMonth = String(f.getMonth()); expenseFilterYear = String(f.getFullYear());
             document.getElementById('expense-filter-month').value = expenseFilterMonth;
             document.getElementById('expense-filter-year').value = expenseFilterYear;
             renderExpenseTable();
         }
-
         function setExpenseToAll() {
-            expenseFilterMonth = 'all';
-            expenseFilterYear = 'all';
+            expenseFilterMonth = 'all'; expenseFilterYear = 'all';
             document.getElementById('expense-filter-month').value = 'all';
             document.getElementById('expense-filter-year').value = 'all';
             renderExpenseTable();
@@ -1017,83 +1032,37 @@
         }
 
         function updateLayoutButtonsUI() {
-            const bd = document.getElementById('btn-view-detail');
-            const bs = document.getElementById('btn-view-small');
-            const ct = document.getElementById('rooms-container');
+            const btnDetail = document.getElementById('btn-view-detail');
+            const btnSmall = document.getElementById('btn-view-small');
+            const container = document.getElementById('rooms-container');
             if (roomLayoutMode === 'detail') {
-                bd.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-sm';
-                bs.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-                ct.className = 'grid grid-cols-1 md:grid-cols-2 gap-5';
+                btnDetail.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white dark:bg-slate-700 text-indigo-700 dark:text-white shadow-xs';
+                btnSmall.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-600 dark:text-slate-400';
+                container.className = 'grid grid-cols-1 md:grid-cols-2 gap-5';
             } else {
-                bs.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-sm';
-                bd.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
-                ct.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5';
+                btnSmall.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white dark:bg-slate-700 text-indigo-700 dark:text-white shadow-xs';
+                btnDetail.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-600 dark:text-slate-400';
+                container.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5';
             }
         }
 
-        // --- PERHITUNGAN TUNGGAKAN (ROLLOVER ARREARS) ---
-        function getPreviousMonthsArrears(room, year, monthIndex) {
-            if (room.status === 'empty') return { totalArrears: 0, breakdown: [] };
-            const price = Number(room.price) || 0;
-            if (price <= 0) return { totalArrears: 0, breakdown: [] };
-
-            let earliest = getPeriodKey(year, monthIndex);
-            paymentsData.forEach(p => { if (p.period && p.period < earliest) earliest = p.period; });
-            expensesData.forEach(e => { if (e.period && e.period < earliest) earliest = e.period; });
-
-            const [sy, sm] = earliest.split('-').map(Number);
-            let cy = sy, cm = sm - 1, totalArrears = 0;
-            const breakdown = [];
-
-            while (cy < year || (cy === year && cm < monthIndex)) {
-                const pk = getPeriodKey(cy, cm);
-                const paid = paymentsData.filter(p => p.roomId === room.id && p.period === pk).reduce((s, p) => s + (Number(p.amount) || 0), 0);
-                const unpaid = Math.max(0, price - paid);
-                if (unpaid > 0) {
-                    totalArrears += unpaid;
-                    breakdown.push({ period: pk, label: `${MONTH_NAMES[cm]} ${cy}`, unpaid });
-                }
-                cm++;
-                if (cm > 11) { cm = 0; cy++; }
-            }
-            return { totalArrears, breakdown };
-        }
-
+        // --- HITUNG PEMBAYARAN & RINGKASAN ---
         function getRoomPaymentSummary(room, periodKey) {
-            const [ys, ms] = periodKey.split('-');
-            const pYear = parseInt(ys, 10);
-            const pMonthIdx = parseInt(ms, 10) - 1;
-            const totalPaid = paymentsData.filter(p => p.roomId === room.id && p.period === periodKey).reduce((s, p) => s + (Number(p.amount) || 0), 0);
-            const price = Number(room.price) || 0;
-            const arrears = getPreviousMonthsArrears(room, pYear, pMonthIdx);
-            const totalDue = price + arrears.totalArrears;
-            const remaining = Math.max(0, totalDue - totalPaid);
-            const percentage = totalDue > 0 ? Math.min(100, Math.round((totalPaid / totalDue) * 100)) : 0;
+            const price = getRoomPriceForPeriod(room, periodKey);
+            const roomPayments = paymentsData.filter(p => p.roomId === room.id && p.period === periodKey);
+            const totalPaid = roomPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+            const remaining = Math.max(0, price - totalPaid);
+            const percentage = price > 0 ? Math.min(100, Math.round((totalPaid / price) * 100)) : (totalPaid > 0 ? 100 : 0);
 
             let payStatus = 'unpaid';
             if (room.status === 'empty') payStatus = 'empty';
-            else if (totalPaid >= totalDue && totalDue > 0) payStatus = 'paid';
+            else if (totalPaid >= price && price > 0) payStatus = 'paid';
             else if (totalPaid > 0) payStatus = 'partial';
 
-            return { totalPaid, remaining, percentage, payStatus, previousArrears: arrears.totalArrears, arrearsBreakdown: arrears.breakdown, totalDue };
+            const hasCustomPeriodPrice = !!(room.priceHistory && Object.prototype.hasOwnProperty.call(room.priceHistory, periodKey));
+            return { price, totalPaid, remaining, percentage, payStatus, hasCustomPeriodPrice };
         }
 
-        function getDueDateInfo(dueDay, payStatus) {
-            if (payStatus === 'empty' || payStatus === 'paid') return null;
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const maxDay = new Date(selectedYear, selectedMonth + 1, 0).getDate();
-            const safeDue = Math.min(Math.max(1, Number(dueDay) || 1), maxDay);
-            const dueDate = new Date(selectedYear, selectedMonth, safeDue);
-            dueDate.setHours(0, 0, 0, 0);
-            const diff = Math.round((dueDate - today) / 86400000);
-            if (diff < 0) return { label: `Telat ${Math.abs(diff)} hari (Tgl ${safeDue})`, shortLabel: `Telat ${Math.abs(diff)}h`, badgeClass: 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800', icon: 'fa-circle-exclamation' };
-            if (diff === 0) return { label: `Jatuh Tempo Hari Ini! (Tgl ${safeDue})`, shortLabel: 'Hari Ini!', badgeClass: 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700 font-semibold', icon: 'fa-bell' };
-            if (diff <= 5) return { label: `H-${diff} jatuh tempo (Tgl ${safeDue})`, shortLabel: `H-${diff}`, badgeClass: 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800', icon: 'fa-clock' };
-            return { label: `Jatuh tempo tgl ${safeDue}`, shortLabel: `Tgl ${safeDue}`, badgeClass: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700', icon: 'fa-calendar-day' };
-        }
-
-        // --- RENDER ---
         function renderAll() {
             const periodKey = getPeriodKey(selectedYear, selectedMonth);
             document.getElementById('period-label-badge').textContent = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
@@ -1105,126 +1074,121 @@
         }
 
         function renderStats(periodKey) {
-            let occ = 0, emp = 0, paidAmt = 0, paidCnt = 0, partCnt = 0, unpCnt = 0, remAmt = 0;
+            let occupied = 0, empty = 0, paidAmt = 0, paidCnt = 0, partialCnt = 0, unpaidCnt = 0, remAmt = 0;
             roomsData.forEach(r => {
-                if (r.status === 'empty') emp++;
+                if (r.status === 'empty') empty++;
                 else {
-                    occ++;
+                    occupied++;
                     const s = getRoomPaymentSummary(r, periodKey);
                     paidAmt += s.totalPaid;
                     remAmt += s.remaining;
                     if (s.payStatus === 'paid') paidCnt++;
-                    else if (s.payStatus === 'partial') { partCnt++; unpCnt++; }
-                    else unpCnt++;
+                    else if (s.payStatus === 'partial') { partialCnt++; unpaidCnt++; }
+                    else unpaidCnt++;
                 }
             });
-            const pExps = expensesData.filter(e => e.period === periodKey);
-            const expAmt = pExps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            const pExp = expensesData.filter(e => e.period === periodKey);
+            const expAmt = pExp.reduce((s, e) => s + (Number(e.amount) || 0), 0);
             const net = paidAmt - expAmt;
 
-            document.getElementById('stat-occupied').textContent = `${occ} / ${roomsData.length}`;
-            document.getElementById('stat-empty-note').textContent = emp > 0 ? `${emp} kamar kosong` : 'Semua kamar aktif';
+            document.getElementById('stat-occupied').textContent = `${occupied} / ${roomsData.length}`;
+            document.getElementById('stat-empty-note').textContent = empty > 0 ? `${empty} kamar kosong` : 'Semua kamar aktif';
             document.getElementById('stat-paid-amount').textContent = formatRupiah(paidAmt);
-            document.getElementById('stat-paid-count').textContent = `${paidCnt} Lunas • ${partCnt} Cicil`;
+            document.getElementById('stat-paid-count').textContent = `${paidCnt} Lunas • ${partialCnt} Cicil`;
             document.getElementById('stat-expense-amount').textContent = formatRupiah(expAmt);
-            document.getElementById('stat-expense-count').textContent = `${pExps.length} Item Utilities`;
+            document.getElementById('stat-expense-count').textContent = `${pExp.length} Item Utilities`;
             const netEl = document.getElementById('stat-net-profit');
             netEl.textContent = formatRupiah(net);
-            netEl.className = `text-base sm:text-[17px] font-extrabold mt-0.5 leading-snug break-words ${net < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-600 dark:text-indigo-400'}`;
+            netEl.className = `text-base sm:text-[17px] font-extrabold mt-0.5 leading-snug break-words ${net < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-700 dark:text-indigo-400'}`;
             document.getElementById('stat-unpaid-amount').textContent = formatRupiah(remAmt);
-            document.getElementById('stat-unpaid-count').textContent = `${unpCnt} Kamar belum lunas`;
+            document.getElementById('stat-unpaid-count').textContent = `${unpaidCnt} Kamar belum lunas`;
         }
 
         function renderRooms(periodKey = getPeriodKey(selectedYear, selectedMonth)) {
-            const ct = document.getElementById('rooms-container');
-            ct.innerHTML = '';
+            const container = document.getElementById('rooms-container');
+            container.innerHTML = '';
             if (roomsData.length === 0) {
-                ct.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center text-sm text-slate-500">Belum ada kamar. Klik "+ Tambah Kamar" untuk mulai.</div>`;
+                container.innerHTML = `<div class="col-span-full bg-white dark:bg-slate-900 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center text-xs text-slate-500">Belum ada kamar. Klik "+ Tambah Kamar" atau tekan Cloud → Sinkron Sekarang.</div>`;
                 return;
             }
             roomsData.forEach((room, idx) => {
                 const summary = getRoomPaymentSummary(room, periodKey);
-                const dueInfo = getDueDateInfo(room.dueDay, summary.payStatus);
-                ct.appendChild(roomLayoutMode === 'small' ? createSmallRoomCard(room, idx, summary, dueInfo) : createDetailRoomCard(room, idx, summary, dueInfo));
+                container.appendChild(roomLayoutMode === 'small' ? createSmallRoomCard(room, idx, summary) : createDetailRoomCard(room, idx, summary));
             });
         }
 
-        function createDetailRoomCard(room, index, summary, dueInfo) {
+        function createDetailRoomCard(room, index, summary) {
             const card = document.createElement('div');
-            const numLabel = String(index + 1).padStart(2, '0');
-            let borderClass = 'border-slate-200 dark:border-slate-800';
+            const num = String(index + 1).padStart(2, '0');
             let accentClass = 'border-l-4 border-l-slate-300 dark:border-l-slate-600';
-            let statusBadge = '';
+            let borderClass = 'border-slate-200 dark:border-slate-800';
+            let badge = '';
 
             if (summary.payStatus === 'empty') {
-                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Kamar Kosong</span>`;
+                badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Kosong</span>`;
             } else if (summary.payStatus === 'paid') {
-                borderClass = 'border-emerald-200/80 dark:border-emerald-900/60';
                 accentClass = 'border-l-4 border-l-emerald-500';
-                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Lunas</span>`;
+                borderClass = 'border-emerald-200/80 dark:border-emerald-900/60';
+                badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"><i class="fa-solid fa-circle-check mr-1"></i>Lunas</span>`;
             } else if (summary.payStatus === 'partial') {
-                borderClass = 'border-amber-300/80 dark:border-amber-900/60';
                 accentClass = 'border-l-4 border-l-amber-500';
-                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1"><i class="fa-solid fa-chart-pie"></i> Cicil (${summary.percentage}%)</span>`;
+                borderClass = 'border-amber-300/80 dark:border-amber-900/60';
+                badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800"><i class="fa-solid fa-chart-pie mr-1"></i>Cicil (${summary.percentage}%)</span>`;
             } else {
-                borderClass = 'border-rose-200/80 dark:border-rose-900/60';
                 accentClass = 'border-l-4 border-l-rose-500';
-                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center gap-1"><i class="fa-solid fa-circle-xmark"></i> Belum Bayar</span>`;
+                borderClass = 'border-rose-200/80 dark:border-rose-900/60';
+                badge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800"><i class="fa-solid fa-circle-xmark mr-1"></i>Belum Bayar</span>`;
             }
 
-            card.className = `bg-white/95 dark:bg-slate-900/95 rounded-2xl border ${borderClass} ${accentClass} shadow-sm p-5 flex flex-col justify-between transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5`;
+            card.className = `bg-white/95 dark:bg-slate-900/90 rounded-2xl border ${borderClass} ${accentClass} shadow-xs p-5 flex flex-col justify-between hover:shadow-md transition`;
 
             if (room.status === 'empty') {
                 card.innerHTML = `
                     <div>
                         <div class="flex items-start justify-between gap-2">
                             <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-300 font-bold flex items-center justify-center text-base">${numLabel}</div>
+                                <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 font-bold flex items-center justify-center text-base">${num}</div>
                                 <div>
                                     <h3 class="font-bold text-slate-900 dark:text-white text-base">${escapeHtml(room.name)}</h3>
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">Tarif: ${formatRupiah(room.price)} / bln</p>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Tarif: ${formatRupiah(summary.price)} / bln</p>
                                 </div>
                             </div>
-                            ${statusBadge}
+                            ${badge}
                         </div>
-                        <div class="my-4 py-5 px-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center">
-                            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">Kamar sedang kosong</p>
-                            <p class="text-xs text-slate-400 mt-0.5">Klik Edit untuk mengisi penghuni baru</p>
+                        <div class="my-4 py-5 px-4 bg-slate-50 dark:bg-slate-800/50 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs text-slate-500 dark:text-slate-400">
+                            Kamar sedang kosong
                         </div>
                     </div>
                     <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-                        <button onclick="openEditModal('${room.id}')" class="px-4 py-2 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold rounded-xl border border-indigo-200 dark:border-indigo-800 transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-user-plus"></i><span>Isi Penghuni / Edit</span>
+                        <button onclick="openEditModal('${room.id}')" class="px-4 py-2 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 text-xs font-semibold rounded-xl border border-indigo-200 dark:border-indigo-800 transition cursor-pointer">
+                            <i class="fa-solid fa-user-plus mr-1"></i>Isi Penghuni / Edit
                         </button>
                     </div>`;
                 return card;
             }
 
-            const barColor = summary.payStatus === 'paid' ? 'bg-emerald-500' : (summary.payStatus === 'partial' ? 'bg-amber-500' : 'bg-slate-300 dark:bg-slate-700');
+            const barColor = summary.payStatus === 'paid' ? 'bg-emerald-500' : (summary.payStatus === 'partial' ? 'bg-amber-500' : 'bg-slate-200 dark:bg-slate-700');
             card.innerHTML = `
                 <div>
                     <div class="flex items-start justify-between gap-2">
                         <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-xl ${summary.payStatus === 'paid' ? 'bg-emerald-600' : 'bg-indigo-600'} text-white font-bold flex items-center justify-center text-base shadow-xs">${numLabel}</div>
+                            <div class="w-11 h-11 rounded-xl ${summary.payStatus === 'paid' ? 'bg-emerald-600' : 'bg-indigo-600'} text-white font-bold flex items-center justify-center text-base shadow-xs">${num}</div>
                             <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h3 class="font-bold text-slate-900 dark:text-white text-base">${escapeHtml(room.name)}</h3>
-                                    ${dueInfo ? `<span class="text-[11px] px-2 py-0.5 rounded-md border ${dueInfo.badgeClass} flex items-center gap-1"><i class="fa-solid ${dueInfo.icon}"></i> ${dueInfo.label}</span>` : ''}
-                                </div>
-                                <p class="text-sm font-semibold text-slate-700 dark:text-slate-300 mt-0.5">${escapeHtml(room.tenantName)}</p>
+                                <h3 class="font-bold text-slate-900 dark:text-white text-base">${escapeHtml(room.name)}</h3>
+                                <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">${escapeHtml(room.tenantName)}</p>
                             </div>
                         </div>
-                        ${statusBadge}
+                        ${badge}
                     </div>
-                    <div class="mt-3.5 grid grid-cols-2 gap-2.5 bg-slate-50 dark:bg-slate-800/70 p-3 rounded-xl border border-slate-100 dark:border-slate-700/60 text-xs">
+                    <div class="mt-3.5 grid grid-cols-2 gap-2.5 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800 text-xs">
                         <div>
-                            <span class="text-slate-400 block">Total Tagihan Bulan Ini</span>
-                            <span class="font-bold text-slate-800 dark:text-white text-sm">${formatRupiah(summary.totalDue)}</span>
-                            ${summary.previousArrears > 0 ? `<span class="text-[10px] font-semibold text-rose-600 dark:text-rose-400 block mt-0.5">+ Tunggakan lalu ${formatRupiah(summary.previousArrears)}</span>` : ''}
+                            <span class="text-slate-400 block">Tagihan Bulan Ini</span>
+                            <span class="font-bold text-slate-800 dark:text-white text-sm">${formatRupiah(summary.price)}</span>
+                            ${summary.hasCustomPeriodPrice ? `<span class="text-[10px] font-semibold text-indigo-600 dark:text-indigo-400 block">Harga khusus periode ini</span>` : ''}
                         </div>
                         <div>
-                            <span class="text-slate-400 block">WhatsApp</span>
-                            <span class="font-medium text-slate-700 dark:text-slate-200">${escapeHtml(room.tenantPhone || '-')}</span>
+                            <span class="text-slate-400 block">Jatuh Tempo & WA</span>
+                            <span class="font-medium text-slate-700 dark:text-slate-200">Tgl ${room.dueDay || 1} • ${escapeHtml(room.tenantPhone || '-')}</span>
                         </div>
                     </div>
                     <div class="mt-3.5 space-y-1.5">
@@ -1232,70 +1196,46 @@
                             <span class="text-slate-500 dark:text-slate-400">Terbayar: <strong class="text-emerald-600 dark:text-emerald-400">${formatRupiah(summary.totalPaid)}</strong></span>
                             <span class="text-slate-500 dark:text-slate-400">Sisa: <strong class="${summary.remaining > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-300'}">${formatRupiah(summary.remaining)}</strong></span>
                         </div>
-                        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-slate-200/60 dark:border-slate-700">
+                        <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
                             <div class="${barColor} h-full rounded-full transition-all duration-300" style="width: ${summary.percentage}%"></div>
                         </div>
                     </div>
                 </div>
                 <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                    <button onclick="openPaymentModal('${room.id}')" class="flex-1 min-w-[130px] px-3.5 py-2.5 ${summary.payStatus === 'paid' ? 'bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'} text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid ${summary.payStatus === 'paid' ? 'fa-plus-circle' : 'fa-money-bill-wave'}"></i>
-                        <span>${summary.payStatus === 'paid' ? 'Tambah Bayar' : 'Bayar / Cicil'}</span>
+                    <button onclick="openPaymentModal('${room.id}')" class="flex-1 min-w-[120px] px-3.5 py-2.5 ${summary.payStatus === 'paid' ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'} text-xs font-semibold rounded-xl transition cursor-pointer">
+                        <i class="fa-solid ${summary.payStatus === 'paid' ? 'fa-plus-circle' : 'fa-money-bill-wave'} mr-1"></i>${summary.payStatus === 'paid' ? 'Tambah Bayar' : 'Bayar / Cicil'}
                     </button>
                     <div class="flex items-center gap-2">
-                        <button onclick="sendWhatsAppReminder('${room.id}')" class="px-3.5 py-2.5 bg-green-50 dark:bg-green-950/60 hover:bg-green-100 text-green-700 dark:text-green-300 text-xs font-semibold rounded-xl border border-green-200 dark:border-green-800 transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-brands fa-whatsapp text-sm"></i><span>WA</span>
-                        </button>
-                        <button onclick="openEditModal('${room.id}')" class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-pen"></i><span>Edit</span>
-                        </button>
+                        <button onclick="sendWhatsAppReminder('${room.id}')" class="px-3.5 py-2.5 bg-green-50 dark:bg-green-950/60 hover:bg-green-100 text-green-700 dark:text-green-300 text-xs font-semibold rounded-xl border border-green-200 dark:border-green-800 transition cursor-pointer"><i class="fa-brands fa-whatsapp mr-1"></i>WA</button>
+                        <button onclick="openEditModal('${room.id}')" class="px-3.5 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl transition cursor-pointer"><i class="fa-solid fa-pen mr-1"></i>Edit</button>
                     </div>
                 </div>`;
             return card;
         }
 
-        function createSmallRoomCard(room, index, summary, dueInfo) {
+        function createSmallRoomCard(room, index, summary) {
             const card = document.createElement('div');
-            const numLabel = String(index + 1).padStart(2, '0');
-            let badgeBg = 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
-            let badgeText = 'Belum';
-            let iconBg = 'bg-indigo-600 text-white';
-            let accentClass = 'border-l-4 border-l-rose-500';
+            const num = String(index + 1).padStart(2, '0');
+            let accent = 'border-l-4 border-l-slate-300';
+            let badge = 'bg-rose-50 text-rose-700', txt = 'Belum';
+            if (summary.payStatus === 'empty') { badge = 'bg-slate-100 text-slate-600'; txt = 'Kosong'; }
+            else if (summary.payStatus === 'paid') { accent = 'border-l-4 border-l-emerald-500'; badge = 'bg-emerald-50 text-emerald-700'; txt = 'Lunas'; }
+            else if (summary.payStatus === 'partial') { accent = 'border-l-4 border-l-amber-500'; badge = 'bg-amber-50 text-amber-700'; txt = `Cicil ${summary.percentage}%`; }
+            else { accent = 'border-l-4 border-l-rose-500'; }
 
-            if (summary.payStatus === 'empty') {
-                badgeBg = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
-                badgeText = 'Kosong';
-                iconBg = 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200';
-                accentClass = 'border-l-4 border-l-slate-300 dark:border-l-slate-600';
-            } else if (summary.payStatus === 'paid') {
-                badgeBg = 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
-                badgeText = 'Lunas';
-                iconBg = 'bg-emerald-600 text-white';
-                accentClass = 'border-l-4 border-l-emerald-500';
-            } else if (summary.payStatus === 'partial') {
-                badgeBg = 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800';
-                badgeText = `Cicil ${summary.percentage}%`;
-                iconBg = 'bg-amber-500 text-white';
-                accentClass = 'border-l-4 border-l-amber-500';
-            }
-
-            card.className = `bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 ${accentClass} shadow-sm p-3.5 flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:-translate-y-0.5`;
+            card.className = `bg-white/95 dark:bg-slate-900/90 rounded-2xl border border-slate-200 dark:border-slate-800 ${accent} shadow-xs p-3.5 flex flex-col justify-between`;
             card.innerHTML = `
                 <div>
-                    <div class="flex items-center justify-between gap-1.5 mb-2.5">
-                        <div class="w-8 h-8 rounded-lg ${iconBg} font-bold text-xs flex items-center justify-center shrink-0">${numLabel}</div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeBg} truncate">${badgeText}</span>
+                    <div class="flex items-center justify-between gap-1 mb-2">
+                        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white text-xs font-bold flex items-center justify-center">${num}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge}">${txt}</span>
                     </div>
                     <h3 class="font-bold text-slate-900 dark:text-white text-sm truncate">${escapeHtml(room.name)}</h3>
-                    <p class="text-xs text-slate-600 dark:text-slate-400 font-medium truncate mt-0.5">${room.status === 'empty' ? '<span class="italic text-slate-400">Kosong</span>' : escapeHtml(room.tenantName)}</p>
-                    <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px]">
-                        <span class="font-semibold text-slate-700 dark:text-slate-300">${formatCompactRupiah(summary.totalDue)}${summary.previousArrears > 0 ? ' <span class="text-rose-500 font-bold">+Tgk</span>' : ''}</span>
-                        ${dueInfo ? `<span class="text-[10px] px-1.5 py-0.5 rounded border ${dueInfo.badgeClass}">${dueInfo.shortLabel}</span>` : ''}
-                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate">${room.status === 'empty' ? 'Kosong' : escapeHtml(room.tenantName)}</p>
+                    <p class="text-[11px] font-semibold text-slate-700 dark:text-slate-300 mt-1.5">${formatCompactRupiah(summary.price)}</p>
                 </div>
-                <div class="mt-3 flex items-center gap-1.5">
-                    ${room.status !== 'empty' ? `<button onclick="openPaymentModal('${room.id}')" class="flex-1 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold rounded-lg transition cursor-pointer">Bayar</button>` : ''}
-                    <button onclick="openEditModal('${room.id}')" class="${room.status === 'empty' ? 'flex-1' : 'px-2.5'} py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-semibold rounded-lg transition cursor-pointer">Edit</button>
+                <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-1.5">
+                    ${room.status === 'empty' ? `<button onclick="openEditModal('${room.id}')" class="w-full py-1.5 bg-indigo-50 text-indigo-700 text-[11px] font-semibold rounded-lg cursor-pointer">Isi / Edit</button>` : `<button onclick="openPaymentModal('${room.id}')" class="flex-1 py-1.5 bg-emerald-600 text-white text-[11px] font-semibold rounded-lg cursor-pointer">Bayar</button><button onclick="openEditModal('${room.id}')" class="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] rounded-lg cursor-pointer"><i class="fa-solid fa-pen"></i></button>`}
                 </div>`;
             return card;
         }
@@ -1306,25 +1246,25 @@
             const filtered = paymentsData.filter(item => {
                 if (!item.period) return false;
                 const [y, m] = item.period.split('-');
-                const mi = String(parseInt(m, 10) - 1);
-                return (historyFilterYear === 'all' || y === historyFilterYear) && (historyFilterMonth === 'all' || mi === historyFilterMonth);
+                const mIdx = String(parseInt(m, 10) - 1);
+                return (historyFilterYear === 'all' || y === historyFilterYear) && (historyFilterMonth === 'all' || mIdx === historyFilterMonth);
             }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             const total = filtered.reduce((s, i) => s + (Number(i.amount) || 0), 0);
             badge.textContent = `${filtered.length} Transaksi • ${formatRupiah(total)}`;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-5 text-center text-slate-400 text-xs">Belum ada riwayat pembayaran pada filter ini.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-5 text-center text-slate-400 text-xs">Tidak ada riwayat pembayaran pada filter ini.</td></tr>`;
                 return;
             }
             tbody.innerHTML = filtered.map(item => `
                 <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-                    <td class="py-3.5 px-5 whitespace-nowrap text-xs font-medium text-slate-700 dark:text-slate-300">${formatDisplayDate(item.date)}</td>
-                    <td class="py-3.5 px-5 whitespace-nowrap"><span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800">${formatPeriodLabel(item.period)}</span></td>
-                    <td class="py-3.5 px-5"><div class="font-semibold text-slate-800 dark:text-white text-xs sm:text-sm">${escapeHtml(item.roomName)}</div><div class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.tenantName || '-')}</div></td>
+                    <td class="py-3.5 px-5 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">${formatDisplayDate(item.date)}</td>
+                    <td class="py-3.5 px-5 whitespace-nowrap"><span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">${formatPeriodLabel(item.period)}</span></td>
+                    <td class="py-3.5 px-5"><div class="font-semibold text-slate-800 dark:text-white text-xs sm:text-sm">${escapeHtml(item.roomName)}</div><div class="text-xs text-slate-500">${escapeHtml(item.tenantName || '-')}</div></td>
                     <td class="py-3.5 px-5 text-xs text-slate-600 dark:text-slate-300">${escapeHtml(item.note || 'Pembayaran Sewa')}</td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-right font-bold text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm">${formatRupiah(item.amount)}</td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-center"><button onclick="promptDeletePayment('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition inline-flex items-center justify-center cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button></td>
+                    <td class="py-3.5 px-5 text-right font-bold text-emerald-600 dark:text-emerald-400 text-xs sm:text-sm whitespace-nowrap">${formatRupiah(item.amount)}</td>
+                    <td class="py-3.5 px-5 text-center"><button onclick="promptDeletePayment('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button></td>
                 </tr>`).join('');
         }
 
@@ -1334,25 +1274,25 @@
             const filtered = expensesData.filter(item => {
                 if (!item.period) return false;
                 const [y, m] = item.period.split('-');
-                const mi = String(parseInt(m, 10) - 1);
-                return (expenseFilterYear === 'all' || y === expenseFilterYear) && (expenseFilterMonth === 'all' || mi === expenseFilterMonth);
+                const mIdx = String(parseInt(m, 10) - 1);
+                return (expenseFilterYear === 'all' || y === expenseFilterYear) && (expenseFilterMonth === 'all' || mIdx === expenseFilterMonth);
             }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
             const total = filtered.reduce((s, i) => s + (Number(i.amount) || 0), 0);
             badge.textContent = `${filtered.length} Item • ${formatRupiah(total)}`;
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-5 text-center text-slate-400 text-xs">Belum ada pengeluaran utilities pada filter ini.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 px-5 text-center text-slate-400 text-xs">Tidak ada pengeluaran utilities pada filter ini.</td></tr>`;
                 return;
             }
             tbody.innerHTML = filtered.map(item => `
                 <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
-                    <td class="py-3.5 px-5 whitespace-nowrap text-xs font-medium text-slate-700 dark:text-slate-300">${formatDisplayDate(item.date)}</td>
-                    <td class="py-3.5 px-5 whitespace-nowrap"><span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-orange-50 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 border border-orange-100 dark:border-orange-800">${formatPeriodLabel(item.period)}</span></td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-xs font-semibold text-slate-800 dark:text-slate-200">${escapeHtml(item.category)}</td>
+                    <td class="py-3.5 px-5 text-xs font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap">${formatDisplayDate(item.date)}</td>
+                    <td class="py-3.5 px-5 whitespace-nowrap"><span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300">${formatPeriodLabel(item.period)}</span></td>
+                    <td class="py-3.5 px-5 text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap">${escapeHtml(item.category)}</td>
                     <td class="py-3.5 px-5 text-xs text-slate-600 dark:text-slate-300">${escapeHtml(item.note || '-')}</td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-right font-bold text-orange-600 dark:text-orange-400 text-xs sm:text-sm">${formatRupiah(item.amount)}</td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-center"><button onclick="promptDeleteExpense('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition inline-flex items-center justify-center cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button></td>
+                    <td class="py-3.5 px-5 text-right font-bold text-amber-600 dark:text-amber-400 text-xs sm:text-sm whitespace-nowrap">${formatRupiah(item.amount)}</td>
+                    <td class="py-3.5 px-5 text-center"><button onclick="promptDeleteExpense('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer"><i class="fa-solid fa-trash-can text-xs"></i></button></td>
                 </tr>`).join('');
         }
 
@@ -1362,72 +1302,96 @@
             document.getElementById('add-room-status').value = 'occupied';
             document.getElementById('add-tenant-name').value = '';
             document.getElementById('add-tenant-phone').value = '';
+            document.getElementById('add-room-price').value = 400000;
+            document.getElementById('add-room-due').value = 5;
             toggleAddTenantFields();
-            const m = document.getElementById('add-room-modal');
-            m.classList.remove('hidden'); m.classList.add('flex');
+            const m = document.getElementById('add-room-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeAddRoomModal() { const m = document.getElementById('add-room-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function toggleAddTenantFields() {
             document.getElementById('add-tenant-fields-group').style.opacity = document.getElementById('add-room-status').value === 'empty' ? '0.45' : '1';
         }
-        document.getElementById('add-room-form').addEventListener('submit', function(e) {
+        document.getElementById('add-room-form').addEventListener('submit', e => {
             e.preventDefault();
-            const name = document.getElementById('add-room-name').value.trim();
             const status = document.getElementById('add-room-status').value;
-            const tenantName = document.getElementById('add-tenant-name').value.trim();
-            const tenantPhone = document.getElementById('add-tenant-phone').value.trim();
-            const price = parseInt(document.getElementById('add-room-price').value, 10) || 0;
-            const dueDay = parseInt(document.getElementById('add-room-due').value, 10) || 1;
-            if (!name) return;
-            roomsData.push({ id: 'r-' + Date.now(), name, status, tenantName: status === 'occupied' ? tenantName : '', tenantPhone: status === 'occupied' ? tenantPhone : '', price, dueDay });
-            saveData(true); closeAddRoomModal(); renderAll(); showToast(`${name} berhasil ditambahkan!`, 'success');
+            const newRoom = {
+                id: 'room-' + Date.now(),
+                name: document.getElementById('add-room-name').value.trim(),
+                status,
+                tenantName: status === 'occupied' ? document.getElementById('add-tenant-name').value.trim() : '',
+                tenantPhone: status === 'occupied' ? document.getElementById('add-tenant-phone').value.trim() : '',
+                price: parseInt(document.getElementById('add-room-price').value, 10) || 0,
+                dueDay: parseInt(document.getElementById('add-room-due').value, 10) || 1,
+                priceHistory: {}
+            };
+            roomsData.push(newRoom);
+            saveData(true); closeAddRoomModal(); renderAll();
+            showToast(`${newRoom.name} ditambahkan!`, 'success');
         });
 
         function openEditModal(roomId) {
             const r = roomsData.find(x => x.id === roomId);
             if (!r) return;
+            const periodKey = getPeriodKey(selectedYear, selectedMonth);
+            const periodLabel = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
+
             document.getElementById('edit-room-id').value = r.id;
             document.getElementById('edit-modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-indigo-600 dark:text-indigo-400"></i> <span>Edit ${escapeHtml(r.name)}</span>`;
             document.getElementById('edit-room-name').value = r.name;
             document.getElementById('edit-room-status').value = r.status;
-            document.getElementById('edit-room-price').value = r.price || 0;
-            document.getElementById('edit-room-due').value = r.dueDay || 1;
             document.getElementById('edit-tenant-name').value = r.tenantName || '';
             document.getElementById('edit-tenant-phone').value = r.tenantPhone || '';
+            document.getElementById('edit-room-price').value = r.price || 0;
+            document.getElementById('edit-room-due').value = r.dueDay || 1;
+            document.getElementById('edit-period-price-label').textContent = `Harga Khusus ${periodLabel} (Opsional)`;
+            document.getElementById('edit-room-period-price').value = (r.priceHistory && Object.prototype.hasOwnProperty.call(r.priceHistory, periodKey)) ? r.priceHistory[periodKey] : '';
             toggleTenantFields();
-            const m = document.getElementById('edit-modal');
-            m.classList.remove('hidden'); m.classList.add('flex');
+            const m = document.getElementById('edit-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeEditModal() { const m = document.getElementById('edit-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
         function toggleTenantFields() {
             document.getElementById('tenant-fields-group').style.opacity = document.getElementById('edit-room-status').value === 'empty' ? '0.45' : '1';
         }
-        document.getElementById('edit-room-form').addEventListener('submit', function(e) {
+        document.getElementById('edit-room-form').addEventListener('submit', e => {
             e.preventDefault();
             const id = document.getElementById('edit-room-id').value;
             const idx = roomsData.findIndex(x => x.id === id);
             if (idx === -1) return;
             const status = document.getElementById('edit-room-status').value;
+            const periodKey = getPeriodKey(selectedYear, selectedMonth);
+            const rawPeriodPrice = document.getElementById('edit-room-period-price').value.trim();
+
+            const updatedPriceHistory = { ...(roomsData[idx].priceHistory || {}) };
+            if (rawPeriodPrice === '') {
+                delete updatedPriceHistory[periodKey];
+            } else {
+                updatedPriceHistory[periodKey] = parseInt(rawPeriodPrice, 10) || 0;
+            }
+
             roomsData[idx] = {
                 ...roomsData[idx],
                 name: document.getElementById('edit-room-name').value.trim(),
                 status,
+                tenantName: status === 'occupied' ? document.getElementById('edit-tenant-name').value.trim() : '',
+                tenantPhone: status === 'occupied' ? document.getElementById('edit-tenant-phone').value.trim() : '',
                 price: parseInt(document.getElementById('edit-room-price').value, 10) || 0,
                 dueDay: parseInt(document.getElementById('edit-room-due').value, 10) || 1,
-                tenantName: status === 'occupied' ? document.getElementById('edit-tenant-name').value.trim() : '',
-                tenantPhone: status === 'occupied' ? document.getElementById('edit-tenant-phone').value.trim() : ''
+                priceHistory: updatedPriceHistory
             };
-            saveData(true); closeEditModal(); renderAll(); showToast('Data kamar diperbarui!', 'success');
+            saveData(true); closeEditModal(); renderAll();
+            showToast('Data kamar & harga periode berhasil diperbarui!', 'success');
         });
+
         function promptDeleteRoom() {
             const id = document.getElementById('edit-room-id').value;
             const r = roomsData.find(x => x.id === id);
             if (!r) return;
             document.getElementById('confirm-modal-title').textContent = `Hapus ${r.name}?`;
-            document.getElementById('confirm-modal-desc').textContent = 'Kamar ini akan dihapus dari daftar.';
+            document.getElementById('confirm-modal-desc').textContent = 'Kamar akan dihapus dari daftar.';
             pendingConfirmAction = () => {
                 roomsData = roomsData.filter(x => x.id !== id);
-                saveData(true); closeConfirmModal(); closeEditModal(); renderAll(); showToast(`${r.name} dihapus.`, 'info');
+                saveData(true); closeConfirmModal(); closeEditModal(); renderAll();
+                showToast(`${r.name} dihapus.`, 'info');
             };
             const m = document.getElementById('confirm-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
@@ -1435,57 +1399,51 @@
         function openPaymentModal(roomId) {
             const r = roomsData.find(x => x.id === roomId);
             if (!r || r.status === 'empty') return;
-            const pk = getPeriodKey(selectedYear, selectedMonth);
-            const s = getRoomPaymentSummary(r, pk);
-            currentModalRemaining = s.remaining > 0 ? s.remaining : s.totalDue;
+            const periodKey = getPeriodKey(selectedYear, selectedMonth);
+            const s = getRoomPaymentSummary(r, periodKey);
+            currentModalRemaining = s.remaining > 0 ? s.remaining : s.price;
             document.getElementById('pay-room-id').value = r.id;
-            document.getElementById('pay-modal-subtitle').textContent = `${r.name} • ${r.tenantName}`;
-            document.getElementById('pay-summary-total').innerHTML = s.previousArrears > 0
-                ? `${formatRupiah(s.totalDue)} <span class="block text-[10px] text-rose-500 font-normal">(Sewa ${formatRupiah(r.price)} + Tunggakan ${formatRupiah(s.previousArrears)})</span>`
-                : formatRupiah(r.price);
+            document.getElementById('pay-modal-subtitle').textContent = `${r.name} • ${r.tenantName} (${MONTH_NAMES[selectedMonth]} ${selectedYear})`;
+            document.getElementById('pay-summary-total').textContent = formatRupiah(s.price);
             document.getElementById('pay-summary-paid').textContent = formatRupiah(s.totalPaid);
             document.getElementById('pay-summary-remaining').textContent = formatRupiah(s.remaining);
             document.getElementById('pay-amount').value = s.remaining > 0 ? s.remaining : '';
             document.getElementById('pay-date').value = formatDateInput(new Date());
-            document.getElementById('pay-note').value = s.previousArrears > 0 ? 'Bayar Sewa + Tunggakan' : 'Pembayaran Sewa Kost';
+            document.getElementById('pay-note').value = s.remaining > 0 ? 'Pembayaran Sewa' : 'Tambahan';
             const m = document.getElementById('payment-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closePaymentModal() { const m = document.getElementById('payment-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-        function fillHalfRemaining() { document.getElementById('pay-amount').value = Math.max(1000, Math.round(currentModalRemaining / 2)); document.getElementById('pay-note').value = 'Cicilan 50%'; }
-        function fillFullRemaining() { document.getElementById('pay-amount').value = currentModalRemaining; document.getElementById('pay-note').value = 'Pelunasan Sewa Kost'; }
-        document.getElementById('payment-form').addEventListener('submit', function(e) {
+        function fillHalfRemaining() { document.getElementById('pay-amount').value = Math.max(1000, Math.round(currentModalRemaining / 2)); }
+        function fillFullRemaining() { document.getElementById('pay-amount').value = currentModalRemaining; }
+        document.getElementById('payment-form').addEventListener('submit', e => {
             e.preventDefault();
-            const roomId = document.getElementById('pay-room-id').value;
-            const r = roomsData.find(x => x.id === roomId);
+            const r = roomsData.find(x => x.id === document.getElementById('pay-room-id').value);
             if (!r) return;
-            let rem = parseInt(document.getElementById('pay-amount').value, 10) || 0;
-            const date = document.getElementById('pay-date').value;
-            const note = document.getElementById('pay-note').value.trim() || 'Pembayaran Sewa';
-            if (rem <= 0) return;
-
-            const arrears = getPreviousMonthsArrears(r, selectedYear, selectedMonth);
-            arrears.breakdown.forEach(item => {
-                if (rem <= 0) return;
-                const payAmt = Math.min(rem, item.unpaid);
-                if (payAmt > 0) {
-                    paymentsData.push({ id: 'p-tgk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 5), roomId: r.id, roomName: r.name, tenantName: r.tenantName, period: item.period, amount: payAmt, date, note: `${note} (Tunggakan ${item.label})` });
-                    rem -= payAmt;
-                }
+            const amount = parseInt(document.getElementById('pay-amount').value, 10) || 0;
+            if (amount <= 0) return;
+            paymentsData.push({
+                id: 'pay-' + Date.now(),
+                roomId: r.id,
+                roomName: r.name,
+                tenantName: r.tenantName,
+                period: getPeriodKey(selectedYear, selectedMonth),
+                amount,
+                date: document.getElementById('pay-date').value,
+                note: document.getElementById('pay-note').value.trim() || 'Pembayaran Sewa'
             });
-            if (rem > 0) {
-                paymentsData.push({ id: 'p-' + Date.now(), roomId: r.id, roomName: r.name, tenantName: r.tenantName, period: getPeriodKey(selectedYear, selectedMonth), amount: rem, date, note });
-            }
-            saveData(true); closePaymentModal(); renderAll(); showToast(`Pembayaran untuk ${r.name} tercatat!`, 'success');
+            saveData(true); closePaymentModal(); renderAll();
+            showToast(`Pembayaran ${formatRupiah(amount)} tercatat!`, 'success');
         });
 
         function promptDeletePayment(id) {
             const p = paymentsData.find(x => x.id === id);
             if (!p) return;
-            document.getElementById('confirm-modal-title').textContent = 'Hapus Transaksi Ini?';
-            document.getElementById('confirm-modal-desc').textContent = `Transaksi ${formatRupiah(p.amount)} (${p.roomName}) akan dihapus.`;
+            document.getElementById('confirm-modal-title').textContent = 'Hapus Transaksi?';
+            document.getElementById('confirm-modal-desc').textContent = `${formatRupiah(p.amount)} (${p.roomName}) akan dihapus.`;
             pendingConfirmAction = () => {
                 paymentsData = paymentsData.filter(x => x.id !== id);
-                saveData(true); closeConfirmModal(); renderAll(); showToast('Transaksi dihapus.', 'info');
+                saveData(true); closeConfirmModal(); renderAll();
+                showToast('Transaksi dihapus.', 'info');
             };
             const m = document.getElementById('confirm-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
@@ -1498,63 +1456,52 @@
             const m = document.getElementById('expense-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeExpenseModal() { const m = document.getElementById('expense-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-        document.getElementById('expense-form').addEventListener('submit', function(e) {
+        document.getElementById('expense-form').addEventListener('submit', e => {
             e.preventDefault();
-            const cat = document.getElementById('expense-category').value;
-            const amt = parseInt(document.getElementById('expense-amount').value, 10) || 0;
-            const date = document.getElementById('expense-date').value;
-            const note = document.getElementById('expense-note').value.trim();
-            if (amt <= 0) return;
-            expensesData.push({ id: 'exp-' + Date.now(), period: getPeriodKey(selectedYear, selectedMonth), category: cat, amount: amt, date, note: note || cat });
-            saveData(true); closeExpenseModal(); renderAll(); showToast(`Pengeluaran ${cat} dicatat!`, 'success');
+            const amount = parseInt(document.getElementById('expense-amount').value, 10) || 0;
+            if (amount <= 0) return;
+            expensesData.push({
+                id: 'exp-' + Date.now(),
+                period: getPeriodKey(selectedYear, selectedMonth),
+                category: document.getElementById('expense-category').value,
+                amount,
+                date: document.getElementById('expense-date').value,
+                note: document.getElementById('expense-note').value.trim() || '-'
+            });
+            saveData(true); closeExpenseModal(); renderAll();
+            showToast(`Pengeluaran ${formatRupiah(amount)} tercatat!`, 'success');
         });
+
         function promptDeleteExpense(id) {
             const ex = expensesData.find(x => x.id === id);
             if (!ex) return;
-            document.getElementById('confirm-modal-title').textContent = 'Hapus Pengeluaran Ini?';
+            document.getElementById('confirm-modal-title').textContent = 'Hapus Pengeluaran?';
             document.getElementById('confirm-modal-desc').textContent = `${ex.category} (${formatRupiah(ex.amount)}) akan dihapus.`;
             pendingConfirmAction = () => {
                 expensesData = expensesData.filter(x => x.id !== id);
-                saveData(true); closeConfirmModal(); renderAll(); showToast('Pengeluaran dihapus.', 'info');
+                saveData(true); closeConfirmModal(); renderAll();
+                showToast('Pengeluaran dihapus.', 'info');
             };
             const m = document.getElementById('confirm-modal'); m.classList.remove('hidden'); m.classList.add('flex');
         }
 
         function closeConfirmModal() { const m = document.getElementById('confirm-modal'); m.classList.add('hidden'); m.classList.remove('flex'); pendingConfirmAction = null; }
-        document.getElementById('confirm-delete-btn').addEventListener('click', () => { if (typeof pendingConfirmAction === 'function') pendingConfirmAction(); });
-
-        function openSyncModal() {
-            document.getElementById('sync-code-input').value = activeSyncCode;
-            const m = document.getElementById('sync-modal'); m.classList.remove('hidden'); m.classList.add('flex');
-        }
-        function closeSyncModal() { const m = document.getElementById('sync-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
-        function saveSyncCode() {
-            const val = document.getElementById('sync-code-input').value.trim();
-            if (!val) return;
-            activeSyncCode = val;
-            localStorage.setItem(STORAGE_KEYS.SYNC_CODE, val);
-            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, '0');
-            document.getElementById('footer-sync-code').textContent = val;
-            closeSyncModal();
-            pullDataFromCloud(true);
-        }
+        document.getElementById('confirm-delete-btn').onclick = () => { if (typeof pendingConfirmAction === 'function') pendingConfirmAction(); };
 
         function sendWhatsAppReminder(roomId) {
             const r = roomsData.find(x => x.id === roomId);
-            if (!r || r.status === 'empty') return;
-            const wa = formatWhatsAppPhone(r.tenantPhone);
-            if (!wa) { showToast(`Nomor WA ${r.tenantName} belum diisi!`, 'warning'); openEditModal(r.id); return; }
-            const pk = getPeriodKey(selectedYear, selectedMonth);
-            const pl = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
-            const s = getRoomPaymentSummary(r, pk);
-            const tgkText = s.previousArrears > 0 ? ` (termasuk tunggakan bulan sebelumnya *${formatRupiah(s.previousArrears)}*)` : '';
+            if (!r) return;
+            const phone = formatWhatsAppPhone(r.tenantPhone);
+            if (!phone) { showToast('Nomor WA belum diisi!', 'warning'); openEditModal(r.id); return; }
+            const periodKey = getPeriodKey(selectedYear, selectedMonth);
+            const s = getRoomPaymentSummary(r, periodKey);
+            const pLabel = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
             const msg = s.payStatus === 'paid'
-                ? `Halo Kak *${r.tenantName}* (${r.name}), terima kasih pembayaran kost *${pl}* sebesar *${formatRupiah(s.totalDue)}* sudah *LUNAS*.`
-                : `Halo Kak *${r.tenantName}* (${r.name}), mengingatkan tagihan kost *${pl}* sebesar *${formatRupiah(s.totalDue)}*${tgkText}. Sisa tagihan saat ini: *${formatRupiah(s.remaining)}*. Terima kasih!`;
-            window.open(`https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+                ? `Halo Kak ${r.tenantName} (${r.name}), pembayaran kost periode ${pLabel} sebesar ${formatRupiah(s.price)} sudah LUNAS. Terima kasih!`
+                : `Halo Kak ${r.tenantName} (${r.name}), tagihan kost periode ${pLabel} sebesar ${formatRupiah(s.price)} (Sisa: ${formatRupiah(s.remaining)}). Mohon konfirmasinya ya Kak. Terima kasih!`;
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
         }
 
-        // --- INIT ---
         window.addEventListener('DOMContentLoaded', () => {
             initTheme();
             loadDataFromLocal();
