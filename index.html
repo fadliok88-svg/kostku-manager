@@ -865,7 +865,9 @@
                     if (data && Array.isArray(data.rooms)) {
                         const localTs = parseInt(localStorage.getItem(STORAGE_KEYS.LAST_UPDATED) || '0', 10);
                         const cloudTs = parseInt(data.updatedAt || '0', 10);
-                        if (cloudTs > localTs || isManual) {
+                        const isLocalEmpty = paymentsData.length === 0 && expensesData.length === 0;
+                        const hasCloudHistory = (Array.isArray(data.payments) && data.payments.length > 0) || (Array.isArray(data.expenses) && data.expenses.length > 0);
+                        if (cloudTs > localTs || isManual || (isLocalEmpty && hasCloudHistory)) {
                             roomsData = data.rooms;
                             paymentsData = Array.isArray(data.payments) ? data.payments : [];
                             expensesData = Array.isArray(data.expenses) ? data.expenses : [];
@@ -874,8 +876,12 @@
                             localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expensesData));
                             localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, String(cloudTs || Date.now()));
                             renderAll();
-                            if (isManual) showToast('Data berhasil disinkronkan!', 'success');
+                            if (isManual) showToast(`Data ditarik! (${paymentsData.length} pembayaran, ${expensesData.length} pengeluaran)`, 'success');
+                        } else if (isManual) {
+                            showToast(`Terhubung ke Cloud (${paymentsData.length} pembayaran, ${expensesData.length} pengeluaran). Jika kosong, klik "Semua" di filter tabel.`, 'info');
                         }
+                    } else if (isManual) {
+                        showToast('Data di ruang Cloud ini kosong. Pastikan Kode Ruang = kost-fadli88-utama', 'warning');
                     }
                     updateSyncUI('online', 'Cloud Aktif');
                     const d = new Date();
