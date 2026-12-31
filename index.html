@@ -1,19 +1,21 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KostKu Manager - Pantau Pembayaran & Cicilan Kost</title>
+<!-- ... existing code ... -->
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        };
+    </script>
     <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- ... existing code ... -->
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f8fafc;
+            background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 50%, #f1f5f9 100%);
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        html.dark body {
+            background: linear-gradient(135deg, #0b1120 0%, #0f172a 55%, #111827 100%);
         }
         /* Custom scrollbar */
         ::-webkit-scrollbar {
@@ -23,9 +25,15 @@
         ::-webkit-scrollbar-track {
             background: #f1f5f9;
         }
+        html.dark ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
         ::-webkit-scrollbar-thumb {
             background: #cbd5e1;
             border-radius: 9999px;
+        }
+        html.dark ::-webkit-scrollbar-thumb {
+            background: #334155;
         }
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
@@ -40,48 +48,32 @@
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased min-h-screen flex flex-col">
-
-    <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
-
-    <!-- Banner Mode Demo (Muncul otomatis saat menggunakan kode demo) -->
-    <div id="demo-mode-banner" class="hidden bg-amber-500 text-white px-4 py-2 text-xs font-medium shadow-xs">
-        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 bg-white text-amber-700 font-bold rounded text-[10px] uppercase tracking-wider">Mode Demo</span>
-                <span>Anda sedang membuka ruang simulasi presentasi (data kost asli Anda aman).</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <button onclick="resetDemoShowcaseData()" class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 rounded-lg text-[11px] font-semibold transition cursor-pointer">
-                    <i class="fa-solid fa-rotate-right mr-1"></i>Reset Data Demo
-                </button>
-                <button onclick="switchToRealAccount()" class="px-2.5 py-1 bg-white text-amber-800 hover:bg-amber-50 rounded-lg text-[11px] font-bold transition cursor-pointer">
-                    Kembali ke Kost Asli
-                </button>
-            </div>
-        </div>
-    </div>
-
+<body class="text-slate-800 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+<!-- ... existing code ... -->
     <!-- Header / Navbar -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 sticky top-0 z-30 shadow-xs transition-colors">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-cyan-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/25">
                     <i class="fa-solid fa-building-user text-lg"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg sm:text-xl text-slate-900 leading-tight">KostKu Manager</h1>
-                    <p class="text-xs text-slate-500 hidden sm:block">Pantau Tagihan & Cicilan Kamar Real-Time</p>
+                    <h1 class="font-extrabold text-lg sm:text-xl bg-gradient-to-r from-indigo-700 via-violet-700 to-cyan-600 dark:from-indigo-400 dark:via-violet-400 dark:to-cyan-300 bg-clip-text text-transparent leading-tight">KostKu Manager</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Pantau Tagihan & Cicilan Kamar Real-Time</p>
                 </div>
             </div>
 
-            <!-- Status Real-Time, Sync Cloud & Info Tanggal -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <div id="today-badge" class="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200">
-                    <i class="fa-regular fa-calendar text-indigo-600"></i>
+            <!-- Status Real-Time, Dark Mode, Sync Cloud & Info Tanggal -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <div id="today-badge" class="hidden md:flex items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300 bg-slate-100/90 dark:bg-slate-800 px-3 py-1.5 rounded-full border border-slate-200/80 dark:border-slate-700">
+                    <i class="fa-regular fa-calendar text-indigo-600 dark:text-indigo-400"></i>
                     <span id="today-date-text">Memuat tanggal...</span>
                 </div>
+
+                <!-- Tombol Switch Dark Mode / Light Mode -->
+                <button onclick="toggleTheme()" id="theme-toggle-btn" title="Ganti Tema Terang / Gelap" class="w-9 h-9 rounded-full flex items-center justify-center border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-amber-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer">
+                    <i id="theme-toggle-icon" class="fa-solid fa-moon text-sm"></i>
+                </button>
 
                 <!-- Indikator Status Sinkronisasi Cloud -->
                 <button onclick="openSyncModal()" id="sync-status-btn" title="Pengaturan Sinkronisasi Antar Perangkat" class="flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100">
@@ -97,17 +89,17 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
         <!-- Filter Periode & Kontrol -->
-        <section class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section class="bg-white/90 dark:bg-slate-900/90 backdrop-blur-xs p-4 sm:p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-                <h2 class="text-base font-semibold text-slate-800 flex items-center gap-2">
-                    <i class="fa-solid fa-calendar-check text-indigo-600"></i>
+                <h2 class="text-base font-semibold text-slate-800 dark:text-slate-100 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-indigo-600 dark:text-indigo-400"></i>
                     <span>Periode Tagihan Kamar</span>
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Pilih bulan & tahun untuk memantau status lunas, cicilan, dan jatuh tempo</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Pilih bulan & tahun untuk memantau status lunas, cicilan, dan jatuh tempo</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-                <select id="filter-month" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 px-3.5 py-2.5 font-medium cursor-pointer">
+                <select id="filter-month" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 px-3.5 py-2.5 font-medium cursor-pointer">
                     <option value="0">Januari</option>
                     <option value="1">Februari</option>
                     <option value="2">Maret</option>
@@ -122,76 +114,76 @@
                     <option value="11">Desember</option>
                 </select>
 
-                <select id="filter-year" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 px-3.5 py-2.5 font-medium cursor-pointer">
+                <select id="filter-year" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-sm rounded-xl focus:ring-indigo-500 focus:border-indigo-500 px-3.5 py-2.5 font-medium cursor-pointer">
                     <!-- Diisi otomatis oleh JS -->
                 </select>
 
-                <button onclick="resetToCurrentPeriod()" class="px-3.5 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-200 transition flex items-center gap-1.5 cursor-pointer">
+                <button onclick="resetToCurrentPeriod()" class="px-3.5 py-2.5 bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs sm:text-sm font-semibold rounded-xl border border-indigo-200 dark:border-indigo-800 transition flex items-center gap-1.5 cursor-pointer">
                     <i class="fa-solid fa-rotate-left"></i>
                     <span>Bulan Ini</span>
                 </button>
             </div>
         </section>
 
-        <!-- Ringkasan Statistik (5 Kartu Tanpa Terpotong) -->
+        <!-- Ringkasan Statistik (5 Kartu Dengan Aksen Warna Lembut) -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3.5">
             <!-- Kamar Terisi -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-white to-blue-50/80 dark:from-slate-900 dark:to-blue-950/30 p-4 rounded-2xl border border-blue-200/70 dark:border-blue-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/15 text-blue-600 dark:text-blue-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-door-open"></i>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Kamar Terisi</p>
-                    <p id="stat-occupied" class="text-lg font-bold text-slate-900 mt-0.5 leading-snug">0 / 4</p>
-                    <p id="stat-empty-note" class="text-[11px] text-slate-500 mt-0.5 leading-tight">Semua kamar aktif</p>
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Kamar Terisi</p>
+                    <p id="stat-occupied" class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5 leading-snug">0 / 4</p>
+                    <p id="stat-empty-note" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Semua kamar aktif</p>
                 </div>
             </div>
 
             <!-- Pemasukan Masuk -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-white to-emerald-50/80 dark:from-slate-900 dark:to-emerald-950/30 p-4 rounded-2xl border border-emerald-200/70 dark:border-emerald-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-wallet"></i>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Uang Masuk</p>
-                    <p id="stat-paid-amount" class="text-base sm:text-[17px] font-bold text-emerald-600 mt-0.5 leading-snug break-words">Rp 0</p>
-                    <p id="stat-paid-count" class="text-[11px] text-slate-500 mt-0.5 leading-tight">0 Lunas • 0 Cicil</p>
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Uang Masuk</p>
+                    <p id="stat-paid-amount" class="text-base sm:text-[17px] font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5 leading-snug break-words">Rp 0</p>
+                    <p id="stat-paid-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">0 Lunas • 0 Cicil</p>
                 </div>
             </div>
 
             <!-- Biaya Pengeluaran Kost -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-white to-orange-50/80 dark:from-slate-900 dark:to-orange-950/30 p-4 rounded-2xl border border-orange-200/70 dark:border-orange-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-bolt"></i>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Pengeluaran</p>
-                    <p id="stat-expense-amount" class="text-base sm:text-[17px] font-bold text-orange-600 mt-0.5 leading-snug break-words">Rp 0</p>
-                    <p id="stat-expense-count" class="text-[11px] text-slate-500 mt-0.5 leading-tight">0 Item Utilities</p>
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Pengeluaran</p>
+                    <p id="stat-expense-amount" class="text-base sm:text-[17px] font-extrabold text-orange-600 dark:text-orange-400 mt-0.5 leading-snug break-words">Rp 0</p>
+                    <p id="stat-expense-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">0 Item Utilities</p>
                 </div>
             </div>
 
             <!-- Laba Bersih Bulan Ini -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-start gap-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-white to-indigo-50/90 dark:from-slate-900 dark:to-indigo-950/40 p-4 rounded-2xl border border-indigo-200/80 dark:border-indigo-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-sack-dollar"></i>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Laba Bersih</p>
-                    <p id="stat-net-profit" class="text-base sm:text-[17px] font-bold text-indigo-600 mt-0.5 leading-snug break-words">Rp 0</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5 leading-tight">Masuk - Pengeluaran</p>
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Laba Bersih</p>
+                    <p id="stat-net-profit" class="text-base sm:text-[17px] font-extrabold text-indigo-600 dark:text-indigo-400 mt-0.5 leading-snug break-words">Rp 0</p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">Masuk - Pengeluaran</p>
                 </div>
             </div>
 
             <!-- Total Sisa Tagihan -->
-            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-start gap-3 sm:col-span-2 lg:col-span-1">
-                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base shrink-0 mt-0.5">
+            <div class="bg-gradient-to-br from-white to-rose-50/80 dark:from-slate-900 dark:to-rose-950/30 p-4 rounded-2xl border border-rose-200/70 dark:border-rose-900/50 shadow-sm hover:shadow-md transition flex items-start gap-3 sm:col-span-2 lg:col-span-1">
+                <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-base shrink-0 mt-0.5">
                     <i class="fa-solid fa-file-invoice-dollar"></i>
                 </div>
                 <div class="min-w-0 flex-1">
-                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Sisa Tagihan</p>
-                    <p id="stat-unpaid-amount" class="text-base sm:text-[17px] font-bold text-rose-600 mt-0.5 leading-snug break-words">Rp 0</p>
-                    <p id="stat-unpaid-count" class="text-[11px] text-slate-500 mt-0.5 leading-tight">0 Kamar belum lunas</p>
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Sisa Tagihan</p>
+                    <p id="stat-unpaid-amount" class="text-base sm:text-[17px] font-extrabold text-rose-600 dark:text-rose-400 mt-0.5 leading-snug break-words">Rp 0</p>
+                    <p id="stat-unpaid-count" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-tight">0 Kamar belum lunas</p>
                 </div>
             </div>
         </section>
@@ -200,2157 +192,161 @@
         <section class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div class="flex items-center gap-3 flex-wrap">
-                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-bed text-indigo-600"></i>
+                    <h2 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-bed text-indigo-600 dark:text-indigo-400"></i>
                         <span id="rooms-section-title">Status Kamar Kost</span>
                     </h2>
-                    <span id="period-label-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100">
+                    <span id="period-label-badge" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800">
                         Periode Aktif
                     </span>
                 </div>
 
                 <!-- Kontrol Aksi Kamar: Tambah Kamar & Pengubah Layout -->
                 <div class="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-                    <button onclick="openAddRoomModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow-sm shadow-indigo-200 transition flex items-center gap-1.5 cursor-pointer">
+                    <button onclick="openAddRoomModal()" class="px-3.5 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-xs font-semibold rounded-xl shadow-sm shadow-indigo-500/20 transition flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-plus"></i>
                         <span>Tambah Kamar</span>
                     </button>
 
                     <!-- Pengubah Layout: Detail Ikon vs Small Ikon -->
-                    <div class="inline-flex items-center bg-slate-200/80 p-1 rounded-xl border border-slate-200">
-                        <button id="btn-view-detail" onclick="setRoomLayout('detail')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white text-indigo-700 shadow-sm">
+                    <div class="inline-flex items-center bg-slate-200/80 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+                        <button id="btn-view-detail" onclick="setRoomLayout('detail')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white dark:bg-slate-700 text-indigo-700 dark:text-indigo-300 shadow-sm">
                             <i class="fa-solid fa-table-list"></i>
                             <span>Detail Ikon</span>
                         </button>
-                        <button id="btn-view-small" onclick="setRoomLayout('small')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-600 hover:text-slate-900">
+                        <button id="btn-view-small" onclick="setRoomLayout('small')" class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                             <i class="fa-solid fa-grip"></i>
                             <span>Small Ikon</span>
                         </button>
                     </div>
                 </div>
             </div>
-
-            <!-- Grid Kartu Kamar -->
-            <div id="rooms-container" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <!-- Kartu kamar dirender oleh JavaScript -->
-            </div>
-        </section>
-
+<!-- ... existing code ... -->
         <!-- Riwayat Pembayaran & Cicilan (Dengan Filter Bulan Independen) -->
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <section class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-receipt text-indigo-600"></i>
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <i class="fa-solid fa-receipt text-indigo-600 dark:text-indigo-400"></i>
                         <span>Riwayat Pembayaran & Cicilan</span>
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Filter transaksi berdasarkan bulan & tahun tagihan</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Filter transaksi berdasarkan bulan & tahun tagihan</p>
                 </div>
 
                 <!-- Filter Bulan & Tahun Khusus Riwayat + Total Nominal -->
                 <div class="flex flex-wrap items-center gap-2">
-                    <select id="history-filter-month" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-medium rounded-xl focus:ring-indigo-500 focus:border-indigo-500 px-3 py-2 cursor-pointer">
-                        <option value="all">Semua Bulan</option>
-                        <option value="0">Januari</option>
-                        <option value="1">Februari</option>
-                        <option value="2">Maret</option>
-                        <option value="3">April</option>
-                        <option value="4">Mei</option>
-                        <option value="5">Juni</option>
-                        <option value="6">Juli</option>
-                        <option value="7">Agustus</option>
-                        <option value="8">September</option>
-                        <option value="9">Oktober</option>
-                        <option value="10">November</option>
-                        <option value="11">Desember</option>
-                    </select>
-
-                    <select id="history-filter-year" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-medium rounded-xl focus:ring-indigo-500 focus:border-indigo-500 px-3 py-2 cursor-pointer">
-                        <option value="all">Semua Tahun</option>
-                    </select>
-
-                    <button onclick="setHistoryToCurrentMonth()" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 transition cursor-pointer" title="Tampilkan Bulan Ini">
-                        Bulan Ini
-                    </button>
-
-                    <button onclick="setHistoryToAll()" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 transition cursor-pointer" title="Tampilkan Semua Riwayat">
-                        Semua
-                    </button>
-
-                    <div id="history-summary-badge" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl">
-                        0 Transaksi • Rp 0
-                    </div>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                            <th class="py-3.5 px-5">Tgl Bayar</th>
-                            <th class="py-3.5 px-5">Periode Tagihan</th>
-                            <th class="py-3.5 px-5">Kamar & Penghuni</th>
-                            <th class="py-3.5 px-5">Keterangan</th>
-                            <th class="py-3.5 px-5 text-right">Nominal Masuk</th>
-                            <th class="py-3.5 px-5 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="history-table-body" class="divide-y divide-slate-100 text-sm">
-                        <!-- Baris riwayat dirender oleh JS -->
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
+                    <select id="history-filter-month" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl focus:ring-indigo-500 focus:border-indigo-500 px-3 py-2 cursor-pointer">
+<!-- ... existing code ... -->
         <!-- Pengeluaran Kost / Utilities (Dengan Filter Bulan & Tahun Independen) -->
-        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-5 border-b border-slate-200 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <section class="bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                         <i class="fa-solid fa-bolt-lightning text-orange-500"></i>
                         <span>Biaya Pengeluaran Kost (Utilities & Operasional)</span>
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Filter pengeluaran listrik PLN, air PDAM, WiFi, sampah, atau perawatan berdasarkan bulan & tahun</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Filter pengeluaran listrik PLN, air PDAM, WiFi, sampah, atau perawatan berdasarkan bulan & tahun</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <select id="expense-filter-month" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-medium rounded-xl focus:ring-orange-500 focus:border-orange-500 px-3 py-2 cursor-pointer">
-                        <option value="all">Semua Bulan</option>
-                        <option value="0">Januari</option>
-                        <option value="1">Februari</option>
-                        <option value="2">Maret</option>
-                        <option value="3">April</option>
-                        <option value="4">Mei</option>
-                        <option value="5">Juni</option>
-                        <option value="6">Juli</option>
-                        <option value="7">Agustus</option>
-                        <option value="8">September</option>
-                        <option value="9">Oktober</option>
-                        <option value="10">November</option>
-                        <option value="11">Desember</option>
-                    </select>
-
-                    <select id="expense-filter-year" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs font-medium rounded-xl focus:ring-orange-500 focus:border-orange-500 px-3 py-2 cursor-pointer">
-                        <option value="all">Semua Tahun</option>
-                    </select>
-
-                    <button onclick="setExpenseToCurrentMonth()" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 transition cursor-pointer" title="Tampilkan Bulan Ini">
-                        Bulan Ini
-                    </button>
-
-                    <button onclick="setExpenseToAll()" class="px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 transition cursor-pointer" title="Tampilkan Semua Pengeluaran">
-                        Semua
-                    </button>
-
-                    <div id="expense-summary-badge" class="text-xs font-semibold text-orange-700 bg-orange-50 border border-orange-200 px-3 py-2 rounded-xl">
-                        0 Item • Rp 0
-                    </div>
-
-                    <button onclick="openExpenseModal()" class="px-3.5 py-2 bg-orange-600 hover:bg-orange-700 text-white text-xs font-semibold rounded-xl shadow-xs transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-plus"></i>
-                        <span>Catat Pengeluaran</span>
-                    </button>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                            <th class="py-3.5 px-5">Tanggal</th>
-                            <th class="py-3.5 px-5">Periode</th>
-                            <th class="py-3.5 px-5">Kategori Utilities</th>
-                            <th class="py-3.5 px-5">Keterangan / Detail</th>
-                            <th class="py-3.5 px-5 text-right">Biaya Keluar</th>
-                            <th class="py-3.5 px-5 text-center">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="expense-table-body" class="divide-y divide-slate-100 text-sm">
-                        <!-- Baris pengeluaran dirender oleh JS -->
-                    </tbody>
-                </table>
-            </div>
-        </section>
-
-    </main>
-
+                    <select id="expense-filter-month" class="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-xs font-medium rounded-xl focus:ring-orange-500 focus:border-orange-500 px-3 py-2 cursor-pointer">
+<!-- ... existing code ... -->
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-4 mt-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+    <footer class="bg-white/80 dark:bg-slate-900/80 border-t border-slate-200 dark:border-slate-800 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
             <p>&copy; <span id="footer-year"></span> KostKu Manager — Aplikasi Pantau Kost Pribadi.</p>
-            <p>Sinkronisasi Cloud Real-Time Aktif (<span id="footer-sync-code" class="font-mono font-semibold text-indigo-600">kost-fadli88-utama</span>).</p>
+            <p>Sinkronisasi Cloud Real-Time Aktif (<span id="footer-sync-code" class="font-mono font-semibold text-indigo-600 dark:text-indigo-400">kost-fadli88-utama</span>).</p>
         </div>
     </footer>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 1: TAMBAH KAMAR BARU                                            -->
-    <!-- ===================================================================== -->
-    <div id="add-room-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <h3 class="font-bold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-door-closed text-indigo-600"></i>
-                    <span>Tambah Kamar Baru</span>
-                </h3>
-                <button onclick="closeAddRoomModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-200/60 transition cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="add-room-form" class="p-6 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama / Nomor Kamar</label>
-                    <input type="text" id="add-room-name" required placeholder="Contoh: Kamar 05" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Status Awal Kamar</label>
-                    <select id="add-room-status" onchange="toggleAddTenantFields()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        <option value="occupied">Terisi (Ada Penghuni)</option>
-                        <option value="empty">Kosong (Belum Ada Penghuni)</option>
-                    </select>
-                </div>
-
-                <div id="add-tenant-fields-group" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Penghuni</label>
-                        <input type="text" id="add-tenant-name" placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nomor WhatsApp</label>
-                        <input type="tel" id="add-tenant-phone" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Harga Sewa / Bln (Rp)</label>
-                            <input type="number" id="add-room-price" min="0" step="10000" value="1000000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tgl Jatuh Tempo</label>
-                            <input type="number" id="add-room-due" min="1" max="31" value="5" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeAddRoomModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
-                        Batal
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer">
-                        Tambah Kamar
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 2: EDIT DATA KAMAR & PENGHUNI (TERMASUK HAPUS KAMAR)            -->
-    <!-- ===================================================================== -->
-    <div id="edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-                <h3 id="edit-modal-title" class="font-bold text-slate-900 flex items-center gap-2">
-                    <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
-                    <span>Edit Kamar</span>
-                </h3>
-                <button onclick="closeEditModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-200/60 transition cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="edit-room-form" class="p-6 space-y-4">
-                <input type="hidden" id="edit-room-id">
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama / Nomor Kamar</label>
-                    <input type="text" id="edit-room-name" required placeholder="Contoh: Kamar 01" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Status Kamar</label>
-                    <select id="edit-room-status" onchange="toggleTenantFields()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        <option value="occupied">Terisi (Ada Penghuni)</option>
-                        <option value="empty">Kosong (Belum Ada Penghuni)</option>
-                    </select>
-                </div>
-
-                <div id="tenant-fields-group" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nama Penghuni</label>
-                        <input type="text" id="edit-tenant-name" placeholder="Contoh: Ahmad Fauzi" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nomor WhatsApp</label>
-                        <input type="tel" id="edit-tenant-phone" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Harga Sewa / Bln (Rp)</label>
-                            <input type="number" id="edit-room-price" min="0" step="10000" placeholder="1200000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tgl Jatuh Tempo</label>
-                            <input type="number" id="edit-room-due" min="1" max="31" placeholder="5" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pt-3 flex items-center justify-between gap-2 border-t border-slate-100">
-                    <button type="button" id="btn-delete-room" onclick="promptDeleteRoom()" class="px-3.5 py-2.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl border border-rose-200 transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-trash-can"></i>
-                        <span>Hapus Kamar</span>
-                    </button>
-
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="closeEditModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
-                            Batal
-                        </button>
-                        <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-sm transition cursor-pointer">
-                            Simpan
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 3: PEMBAYARAN CUSTOM / CICILAN                                  -->
-    <!-- ===================================================================== -->
-    <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-emerald-600 text-white flex items-center justify-between">
-                <div>
-                    <h3 id="pay-modal-title" class="font-bold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-money-bill-wave"></i>
-                        <span>Input Pembayaran / Cicilan</span>
-                    </h3>
-                    <p id="pay-modal-subtitle" class="text-xs text-emerald-100 mt-0.5">Kamar 01 - Penghuni</p>
-                </div>
-                <button onclick="closePaymentModal()" class="text-emerald-100 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-emerald-700/60 transition cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="payment-form" class="p-6 space-y-4">
-                <input type="hidden" id="pay-room-id">
-
-                <!-- Ringkasan Tagihan Kamar -->
-                <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs">
-                    <div class="flex justify-between text-slate-600">
-                        <span>Total Harga Sewa:</span>
-                        <span id="pay-summary-total" class="font-semibold text-slate-900">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between text-emerald-600">
-                        <span>Sudah Dibayar:</span>
-                        <span id="pay-summary-paid" class="font-semibold">Rp 0</span>
-                    </div>
-                    <div class="border-t border-slate-200 pt-1.5 flex justify-between text-sm font-bold text-rose-600">
-                        <span>Sisa Tagihan:</span>
-                        <span id="pay-summary-remaining">Rp 0</span>
-                    </div>
-                </div>
-
-                <!-- Input Nominal Pembayaran Custom -->
-                <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">Nominal Pembayaran (Rp)</label>
-                        <div class="flex gap-1.5">
-                            <button type="button" onclick="fillHalfRemaining()" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition cursor-pointer">
-                                50% Sisa
-                            </button>
-                            <button type="button" onclick="fillFullRemaining()" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition cursor-pointer">
-                                Bayar Lunas
-                            </button>
-                        </div>
-                    </div>
-                    <input type="number" id="pay-amount" required min="1000" step="1000" placeholder="Masukkan nominal bayar..." class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Bayar</label>
-                        <input type="date" id="pay-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Catatan (Opsional)</label>
-                        <input type="text" id="pay-note" placeholder="Misal: DP / Cicilan 1" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
-                    </div>
-                </div>
-
-                <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closePaymentModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
-                        Batal
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-check"></i>
-                        <span>Simpan Pembayaran</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 4: KONFIRMASI HAPUS TRANSAKSI / HAPUS KAMAR                     -->
-    <!-- ===================================================================== -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 p-6 text-center space-y-4 modal-animate">
-            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <div>
-                <h3 id="confirm-modal-title" class="font-bold text-slate-900 text-base">Konfirmasi Hapus</h3>
-                <p id="confirm-modal-desc" class="text-xs text-slate-500 mt-1">Tindakan ini akan memperbarui status kamar.</p>
-            </div>
-            <div class="flex items-center justify-center gap-2 pt-2">
-                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
-                    Batal
-                </button>
-                <button id="confirm-delete-btn" class="flex-1 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition cursor-pointer">
-                    Ya, Hapus
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 5: PENGATURAN SINKRONISASI ANTAR PERANGKAT (CLOUD SYNC)         -->
-    <!-- ===================================================================== -->
-    <div id="sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-indigo-600 text-white flex items-center justify-between">
-                <div>
-                    <h3 class="font-bold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-cloud"></i>
-                        <span>Sinkronisasi Antar Perangkat</span>
-                    </h3>
-                    <p class="text-xs text-indigo-100 mt-0.5">HP & Laptop otomatis sinkron real-time via Firebase</p>
-                </div>
-                <button onclick="closeSyncModal()" class="text-indigo-100 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-indigo-700/60 transition cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="p-6 space-y-4">
-                <div class="bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 text-xs text-slate-700 space-y-1.5">
-                    <p class="font-semibold text-indigo-900 flex items-center gap-1.5">
-                        <i class="fa-solid fa-circle-info text-indigo-600"></i>
-                        <span>Terhubung ke Server Firebase Anda</span>
-                    </p>
-                    <p class="leading-relaxed text-slate-600">
-                        Pastikan <strong>Kode Sinkronisasi Kost</strong> di HP dan Laptop sama persis agar penambahan kamar & pembayaran cicilan langsung muncul di kedua perangkat.
-                    </p>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kode Sinkronisasi Kost</label>
-                    <div class="flex gap-2">
-                        <input type="text" id="sync-code-input" placeholder="Misal: kost-fadli88-utama" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-semibold text-slate-800 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
-                        <button type="button" onclick="saveSyncCode()" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer">
-                            Terapkan
-                        </button>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <div class="text-xs text-slate-500">
-                        Terakhir sinkron: <span id="last-sync-time" class="font-semibold text-slate-700">Baru saja</span>
-                    </div>
-                    <button type="button" onclick="forceManualSync()" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold rounded-xl border border-emerald-200 transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-arrows-rotate"></i>
-                        <span>Sinkronkan Sekarang</span>
-                    </button>
-                </div>
-
-                <!-- Shortcut Cepat Mode Demo Presentasi -->
-                <div class="pt-3 border-t border-slate-100 space-y-2">
-                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Presentasi & Uji Coba Calon Klien</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <button type="button" onclick="activateDemoMode()" class="px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold rounded-xl border border-amber-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-presentation-screen"></i>
-                            <span>Buka Mode Demo</span>
-                        </button>
-                        <button type="button" onclick="copyDemoShareLink()" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl border border-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-link"></i>
-                            <span>Salin Link Demo</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL 6: INPUT BIAYA PENGELUARAN KOST (UTILITIES)                     -->
-    <!-- ===================================================================== -->
-    <div id="expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden modal-animate">
-            <div class="px-6 py-4 bg-orange-600 text-white flex items-center justify-between">
-                <div>
-                    <h3 class="font-bold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-bolt"></i>
-                        <span>Catat Pengeluaran Kost</span>
-                    </h3>
-                    <p id="expense-modal-subtitle" class="text-xs text-orange-100 mt-0.5">Periode Aktif</p>
-                </div>
-                <button onclick="closeExpenseModal()" class="text-orange-100 hover:text-white w-8 h-8 rounded-lg flex items-center justify-center hover:bg-orange-700/60 transition cursor-pointer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <form id="expense-form" class="p-6 space-y-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kategori Utilities / Operasional</label>
-                    <select id="expense-category" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-medium focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                        <option value="Listrik PLN">⚡ Listrik PLN / Token</option>
-                        <option value="Air PDAM">💧 Air PDAM / Pompa</option>
-                        <option value="Internet WiFi">📶 Internet / WiFi Kost</option>
-                        <option value="Kebersihan & Sampah">🧹 Kebersihan & Iuran Sampah</option>
-                        <option value="Perbaikan & Maintenance">🛠️ Perbaikan / Service AC / Lampu</option>
-                        <option value="Lainnya">📦 Operasional Lainnya</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Nominal Biaya (Rp)</label>
-                    <input type="number" id="expense-amount" required min="500" step="500" placeholder="Contoh: 350000" class="w-full px-3.5 py-2.5 bg-white border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Tanggal Keluar</label>
-                        <input type="date" id="expense-date" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Keterangan Detail</label>
-                        <input type="text" id="expense-note" placeholder="Misal: Token listrik utama" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500">
-                    </div>
-                </div>
-
-                <div class="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
-                    <button type="button" onclick="closeExpenseModal()" class="px-4 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-xl transition cursor-pointer">
-                        Batal
-                    </button>
-                    <button type="submit" class="px-5 py-2.5 text-sm font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-sm transition flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-check"></i>
-                        <span>Simpan Pengeluaran</span>
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- JAVASCRIPT LOGIC (FIREBASE REAL-TIME CLOUD SYNC + FULL FEATURES)      -->
-    <!-- ===================================================================== -->
-    <script>
-        // --- 1. KONFIGURASI PENYIMPANAN LOKAL & FIREBASE REALTIME DATABASE ---
-        const STORAGE_KEYS = {
-            ROOMS: 'kostku_rooms_v3',
-            PAYMENTS: 'kostku_payments_v3',
-            EXPENSES: 'kostku_expenses_v1',
+<!-- ... existing code ... -->
             LAYOUT: 'kostku_room_layout_v1',
+            THEME: 'kostku_theme_v1',
             SYNC_CODE: 'kostku_sync_code_v1',
             LAST_UPDATED: 'kostku_last_updated_v1'
         };
-
-        // Menggunakan Firebase Realtime Database Milik Pengguna (HTTPS + Full CORS)
-        const CLOUD_API_BASE = 'https://kostku-1ba30-default-rtdb.asia-southeast1.firebasedatabase.app/kostku_rooms';
-        const DEFAULT_SYNC_CODE = 'kost-fadli88-utama';
-        const DEMO_SYNC_CODE = 'demo-kost-presentasi';
-
-        // Cek apakah URL dibuka dengan parameter ?demo=1 atau ?kode=...
-        const urlParams = new URLSearchParams(window.location.search);
-        const isUrlDemo = urlParams.get('demo') === '1';
-        const urlCustomCode = urlParams.get('kode');
-
-        let activeSyncCode = isUrlDemo
-            ? DEMO_SYNC_CODE
-            : (urlCustomCode || localStorage.getItem(STORAGE_KEYS.SYNC_CODE) || DEFAULT_SYNC_CODE);
-        let isSyncing = false;
-        let cloudSyncInterval = null;
-
-        const MONTH_NAMES = [
-            'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-            'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-        ];
-
-        // Waktu Real-Time Saat Ini
-        const now = new Date();
-        let selectedMonth = now.getMonth();
-        let selectedYear = now.getFullYear();
-
-        // Filter khusus bagian Riwayat Pembayaran
-        let historyFilterMonth = String(now.getMonth());
-        let historyFilterYear = String(now.getFullYear());
-
-        // Filter khusus bagian Pengeluaran Utilities
-        let expenseFilterMonth = String(now.getMonth());
-        let expenseFilterYear = String(now.getFullYear());
-
-        // Mode Tampilan Kartu Kamar ('detail' atau 'small')
-        let roomLayoutMode = localStorage.getItem(STORAGE_KEYS.LAYOUT) || 'detail';
-
-        // Data Awal Default (4 Kamar) jika penyimpanan benar-benar kosong
-        const DEFAULT_ROOMS = [
-            { id: 'room-1', name: 'Kamar 01', status: 'occupied', tenantName: 'Ahmad Fauzi', tenantPhone: '081234567890', price: 1200000, dueDay: 5 },
-            { id: 'room-2', name: 'Kamar 02', status: 'occupied', tenantName: 'Siti Rahma', tenantPhone: '082198765432', price: 1200000, dueDay: 10 },
-            { id: 'room-3', name: 'Kamar 03', status: 'occupied', tenantName: 'Dimas Pratama', tenantPhone: '085711223344', price: 1100000, dueDay: 15 },
-            { id: 'room-4', name: 'Kamar 04', status: 'empty', tenantName: '', tenantPhone: '', price: 1100000, dueDay: 1 }
-        ];
-
-        let roomsData = [];
-        let paymentsData = [];
-        let expensesData = [];
-        let currentModalRemaining = 0;
-        let pendingConfirmAction = null;
-
-        // --- 2. INISIALISASI DATA & SINKRONISASI CLOUD ---
-        function loadDataFromLocal() {
-            try {
-                const savedRooms = localStorage.getItem(STORAGE_KEYS.ROOMS);
-                const savedPayments = localStorage.getItem(STORAGE_KEYS.PAYMENTS);
-                const savedExpenses = localStorage.getItem(STORAGE_KEYS.EXPENSES);
-
-                if (savedRooms) {
-                    roomsData = JSON.parse(savedRooms);
-                } else {
-                    roomsData = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
-                    localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(roomsData));
-                }
-
-                if (savedPayments) {
-                    paymentsData = JSON.parse(savedPayments);
-                } else {
-                    const currentPeriod = getPeriodKey(selectedYear, selectedMonth);
-                    const todayStr = formatDateInput(now);
-                    paymentsData = [
-                        {
-                            id: 'pay-init-1',
-                            roomId: 'room-1',
-                            roomName: 'Kamar 01',
-                            tenantName: 'Ahmad Fauzi',
-                            period: currentPeriod,
-                            amount: 1200000,
-                            date: todayStr,
-                            note: 'Lunas Sewa Bulanan'
-                        },
-                        {
-                            id: 'pay-init-2',
-                            roomId: 'room-2',
-                            roomName: 'Kamar 02',
-                            tenantName: 'Siti Rahma',
-                            period: currentPeriod,
-                            amount: 600000,
-                            date: todayStr,
-                            note: 'DP / Cicilan Pertama'
-                        }
-                    ];
-                    localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(paymentsData));
-                }
-
-                if (savedExpenses) {
-                    expensesData = JSON.parse(savedExpenses);
-                } else {
-                    expensesData = [];
-                    localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expensesData));
-                }
-            } catch (err) {
-                console.error('Gagal memuat data lokal:', err);
-                roomsData = JSON.parse(JSON.stringify(DEFAULT_ROOMS));
-                paymentsData = [];
-                expensesData = [];
-            }
-        }
-
-        function saveData(triggerCloudPush = true) {
-            const timestamp = Date.now();
-            localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(roomsData));
-            localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(paymentsData));
-            localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expensesData));
-            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, String(timestamp));
-
-            if (triggerCloudPush) {
-                pushDataToCloud(timestamp);
-            }
-        }
-
-        function updateSyncUI(state, customText = '') {
-            const btn = document.getElementById('sync-status-btn');
-            const dot = document.getElementById('sync-status-dot');
-            const text = document.getElementById('sync-status-text');
-            if (!btn || !dot || !text) return;
-
-            if (state === 'online') {
-                btn.className = 'flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                text.textContent = customText || 'Cloud Aktif';
-            } else if (state === 'syncing') {
-                btn.className = 'flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-indigo-50 text-indigo-700 border-indigo-200';
-                dot.className = 'w-2 h-2 rounded-full bg-indigo-500 animate-ping';
-                text.textContent = customText || 'Sinkronisasi...';
+<!-- ... existing code ... -->
+        function applyTheme(theme) {
+            const htmlEl = document.documentElement;
+            const iconEl = document.getElementById('theme-toggle-icon');
+            if (theme === 'dark') {
+                htmlEl.classList.add('dark');
+                if (iconEl) iconEl.className = 'fa-solid fa-sun text-sm';
             } else {
-                btn.className = 'flex items-center gap-1.5 text-xs font-medium px-2.5 sm:px-3 py-1.5 rounded-full border transition cursor-pointer bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100';
-                dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-                text.textContent = customText || 'Mode Lokal';
+                htmlEl.classList.remove('dark');
+                if (iconEl) iconEl.className = 'fa-solid fa-moon text-sm';
             }
         }
 
-        function getSanitizedSyncCode() {
-            return (activeSyncCode || DEFAULT_SYNC_CODE).trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+        function initTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
+            applyTheme(savedTheme);
         }
 
-        function getCloudEndpointUrl() {
-            const safeKey = getSanitizedSyncCode();
-            return `${CLOUD_API_BASE}/${encodeURIComponent(safeKey)}.json`;
-        }
-
-        async function pushDataToCloud(timestamp = Date.now()) {
-            if (isSyncing) return;
-            isSyncing = true;
-            updateSyncUI('syncing', 'Menyimpan...');
-
-            try {
-                const payload = {
-                    updatedAt: timestamp,
-                    rooms: roomsData,
-                    payments: paymentsData,
-                    expenses: expensesData
-                };
-
-                const response = await fetch(getCloudEndpointUrl(), {
-                    method: 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                if (response.ok) {
-                    updateSyncUI('online', 'Cloud Aktif');
-                    const timeEl = document.getElementById('last-sync-time');
-                    if (timeEl) {
-                        const d = new Date();
-                        timeEl.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
-                    }
-                } else {
-                    updateSyncUI('offline', 'Cek Rules Firebase');
-                }
-            } catch (err) {
-                updateSyncUI('offline', 'Mode Lokal');
-            } finally {
-                isSyncing = false;
-            }
-        }
-
-        async function pullDataFromCloud(isManual = false) {
-            if (isSyncing) return;
-            if (isManual) updateSyncUI('syncing', 'Menarik Data...');
-
-            try {
-                const response = await fetch(`${getCloudEndpointUrl()}?t=${Date.now()}`, {
-                    method: 'GET',
-                    cache: 'no-store'
-                });
-
-                if (response.ok) {
-                    const cloudData = await response.json();
-
-                    if (cloudData === null) {
-                        // Node belum ada di Firebase -> unggah data lokal saat ini sebagai data awal
-                        await pushDataToCloud(Date.now());
-                        if (isManual) showToast('Database berhasil diinisialisasi & disinkronkan!', 'success');
-                        return;
-                    }
-
-                    if (cloudData && Array.isArray(cloudData.rooms)) {
-                        const localUpdated = parseInt(localStorage.getItem(STORAGE_KEYS.LAST_UPDATED) || '0', 10);
-                        const cloudUpdated = parseInt(cloudData.updatedAt || '0', 10);
-
-                        if (cloudUpdated > localUpdated || isManual) {
-                            roomsData = cloudData.rooms;
-                            paymentsData = Array.isArray(cloudData.payments) ? cloudData.payments : [];
-                            expensesData = Array.isArray(cloudData.expenses) ? cloudData.expenses : [];
-                            localStorage.setItem(STORAGE_KEYS.ROOMS, JSON.stringify(roomsData));
-                            localStorage.setItem(STORAGE_KEYS.PAYMENTS, JSON.stringify(paymentsData));
-                            localStorage.setItem(STORAGE_KEYS.EXPENSES, JSON.stringify(expensesData));
-                            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, String(cloudUpdated || Date.now()));
-                            renderAll();
-                            if (isManual) showToast('Data berhasil disinkronkan dari Firebase!', 'success');
-                        } else if (localUpdated > cloudUpdated) {
-                            await pushDataToCloud(localUpdated);
-                        }
-                    }
-
-                    updateSyncUI('online', 'Cloud Aktif');
-                    const timeEl = document.getElementById('last-sync-time');
-                    if (timeEl) {
-                        const d = new Date();
-                        timeEl.textContent = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
-                    }
-                } else {
-                    updateSyncUI('offline', 'Mode Lokal');
-                }
-            } catch (err) {
-                updateSyncUI('offline', 'Mode Lokal');
-                if (isManual) showToast('Gagal terhubung ke server, cek koneksi internet Anda.', 'warning');
-            }
-        }
-
-        function startAutoCloudSync() {
-            const footerSync = document.getElementById('footer-sync-code');
-            if (footerSync) footerSync.textContent = activeSyncCode;
-            updateDemoBannerVisibility();
-
-            // Tarik data awal saat halaman dibuka
-            pullDataFromCloud(false);
-
-            // Polling ringan setiap 3.5 detik agar perubahan dari HP/Laptop lain langsung muncul
-            if (cloudSyncInterval) clearInterval(cloudSyncInterval);
-            cloudSyncInterval = setInterval(() => {
-                if (!document.hidden) {
-                    pullDataFromCloud(false);
-                }
-            }, 3500);
-        }
-
-        function updateDemoBannerVisibility() {
-            const banner = document.getElementById('demo-mode-banner');
-            if (!banner) return;
-            if (getSanitizedSyncCode() === DEMO_SYNC_CODE) {
-                banner.classList.remove('hidden');
-            } else {
-                banner.classList.add('hidden');
-            }
-        }
-
-        function buildDemoShowcaseDataset() {
-            const currentPeriod = getPeriodKey(selectedYear, selectedMonth);
-            const todayStr = formatDateInput(new Date());
-            const dueLate = Math.max(1, new Date().getDate() - 3);
-            const dueSoon = Math.min(28, new Date().getDate() + 2);
-
-            const demoRooms = [
-                { id: 'demo-r1', name: 'Kamar 01 (AC)', status: 'occupied', tenantName: 'Rizky Pratama', tenantPhone: '081234567890', price: 1500000, dueDay: 5 },
-                { id: 'demo-r2', name: 'Kamar 02 (AC)', status: 'occupied', tenantName: 'Nadia Putri', tenantPhone: '082198765432', price: 1500000, dueDay: dueSoon },
-                { id: 'demo-r3', name: 'Kamar 03 (Non-AC)', status: 'occupied', tenantName: 'Hendra Wijaya', tenantPhone: '085711223344', price: 1000000, dueDay: dueLate },
-                { id: 'demo-r4', name: 'Kamar 04 (Non-AC)', status: 'occupied', tenantName: 'Aulia Rahman', tenantPhone: '081355667788', price: 1000000, dueDay: 20 },
-                { id: 'demo-r5', name: 'Kamar 05 (AC)', status: 'empty', tenantName: '', tenantPhone: '', price: 1500000, dueDay: 1 }
-            ];
-
-            const demoPayments = [
-                {
-                    id: 'demo-p1',
-                    roomId: 'demo-r1',
-                    roomName: 'Kamar 01 (AC)',
-                    tenantName: 'Rizky Pratama',
-                    period: currentPeriod,
-                    amount: 1500000,
-                    date: todayStr,
-                    note: 'Lunas Transfer BCA'
-                },
-                {
-                    id: 'demo-p2',
-                    roomId: 'demo-r2',
-                    roomName: 'Kamar 02 (AC)',
-                    tenantName: 'Nadia Putri',
-                    period: currentPeriod,
-                    amount: 750000,
-                    date: todayStr,
-                    note: 'DP / Cicilan Pertama (50%)'
-                }
-            ];
-
-            return { demoRooms, demoPayments };
-        }
-
-        function activateDemoMode() {
-            activeSyncCode = DEMO_SYNC_CODE;
-            localStorage.setItem(STORAGE_KEYS.SYNC_CODE, DEMO_SYNC_CODE);
-            const { demoRooms, demoPayments } = buildDemoShowcaseDataset();
-            roomsData = demoRooms;
-            paymentsData = demoPayments;
-            saveData(true);
-            updateDemoBannerVisibility();
-            const footerSync = document.getElementById('footer-sync-code');
-            if (footerSync) footerSync.textContent = activeSyncCode;
-            closeSyncModal();
-            renderAll();
-            showToast('Mode Demo Presentasi siap digunakan!', 'info');
-        }
-
-        function resetDemoShowcaseData() {
-            const { demoRooms, demoPayments } = buildDemoShowcaseDataset();
-            roomsData = demoRooms;
-            paymentsData = demoPayments;
-            saveData(true);
-            renderAll();
-            showToast('Data simulasi demo berhasil di-reset ke kondisi awal.', 'success');
-        }
-
-        function switchToRealAccount() {
-            activeSyncCode = DEFAULT_SYNC_CODE;
-            localStorage.setItem(STORAGE_KEYS.SYNC_CODE, DEFAULT_SYNC_CODE);
-            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, '0');
-            if (window.location.search.includes('demo=1')) {
-                window.history.replaceState({}, document.title, window.location.pathname);
-            }
-            updateDemoBannerVisibility();
-            const footerSync = document.getElementById('footer-sync-code');
-            if (footerSync) footerSync.textContent = activeSyncCode;
-            pullDataFromCloud(true);
-        }
-
-        function copyDemoShareLink() {
-            const baseUrl = window.location.origin + window.location.pathname;
-            const demoUrl = `${baseUrl}?demo=1`;
-            const tempInput = document.createElement('input');
-            tempInput.value = demoUrl;
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('Link demo (?demo=1) berhasil disalin!', 'success');
-        }
-
-        function openSyncModal() {
-            document.getElementById('sync-code-input').value = activeSyncCode;
-            const modal = document.getElementById('sync-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeSyncModal() {
-            const modal = document.getElementById('sync-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function saveSyncCode() {
-            const rawVal = document.getElementById('sync-code-input').value.trim();
-            if (!rawVal) {
-                showToast('Kode sinkronisasi tidak boleh kosong!', 'warning');
-                return;
-            }
-            activeSyncCode = rawVal;
-            localStorage.setItem(STORAGE_KEYS.SYNC_CODE, activeSyncCode);
-            localStorage.setItem(STORAGE_KEYS.LAST_UPDATED, '0');
-            updateDemoBannerVisibility();
-            const footerSync = document.getElementById('footer-sync-code');
-            if (footerSync) footerSync.textContent = activeSyncCode;
-
-            closeSyncModal();
-            showToast(`Kode sinkronisasi diubah ke "${activeSyncCode}"`, 'info');
-            pullDataFromCloud(true);
-        }
-
-        function forceManualSync() {
-            pullDataFromCloud(true);
-        }
-
-        // --- 3. HELPER FORMAT & TANGGAL ---
-        function formatRupiah(num) {
-            return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
-        }
-
-        function formatCompactRupiah(num) {
-            const val = Number(num) || 0;
-            if (val >= 1000000) {
-                const jt = val / 1000000;
-                return 'Rp ' + (Number.isInteger(jt) ? jt : jt.toFixed(1).replace('.', ',')) + ' jt';
-            }
-            if (val >= 1000) {
-                return 'Rp ' + Math.round(val / 1000) + ' rb';
-            }
-            return 'Rp ' + val;
-        }
-
-        function getPeriodKey(year, monthIndex) {
-            return `${year}-${String(monthIndex + 1).padStart(2, '0')}`;
-        }
-
-        function formatPeriodLabel(periodStr) {
-            if (!periodStr || !periodStr.includes('-')) return periodStr || '-';
-            const [y, m] = periodStr.split('-');
-            const mIdx = parseInt(m, 10) - 1;
-            return `${MONTH_NAMES[mIdx] || m} ${y}`;
-        }
-
-        function formatDateInput(dateObj) {
-            const y = dateObj.getFullYear();
-            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const d = String(dateObj.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        function formatDisplayDate(dateStr) {
-            if (!dateStr) return '-';
-            const parts = dateStr.split('-');
-            if (parts.length !== 3) return dateStr;
-            const day = parseInt(parts[2], 10);
-            const monthIdx = parseInt(parts[1], 10) - 1;
-            return `${day} ${MONTH_NAMES[monthIdx]?.slice(0, 3) || parts[1]} ${parts[0]}`;
-        }
-
-        function formatWhatsAppPhone(phone) {
-            if (!phone) return '';
-            let clean = phone.replace(/\D/g, '');
-            if (clean.startsWith('0')) {
-                clean = '62' + clean.slice(1);
-            } else if (!clean.startsWith('62')) {
-                clean = '62' + clean;
-            }
-            return clean;
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bgColors = {
-                success: 'bg-emerald-600 text-white',
-                info: 'bg-indigo-600 text-white',
-                warning: 'bg-amber-600 text-white',
-                error: 'bg-rose-600 text-white'
-            };
-            const icons = {
-                success: 'fa-circle-check',
-                info: 'fa-circle-info',
-                warning: 'fa-triangle-exclamation',
-                error: 'fa-circle-xmark'
-            };
-
-            toast.className = `${bgColors[type] || bgColors.success} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium pointer-events-auto modal-animate`;
-            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 3200);
-        }
-
-        // --- 4. PENGATURAN FILTER PERIODE & LAYOUT KAMAR ---
-        function initPeriodControls() {
-            const monthSelect = document.getElementById('filter-month');
-            const yearSelect = document.getElementById('filter-year');
-            const histMonthSelect = document.getElementById('history-filter-month');
-            const histYearSelect = document.getElementById('history-filter-year');
-            const expMonthSelect = document.getElementById('expense-filter-month');
-            const expYearSelect = document.getElementById('expense-filter-year');
-
-            const currentYear = now.getFullYear();
-            yearSelect.innerHTML = '';
-            histYearSelect.innerHTML = '<option value="all">Semua Tahun</option>';
-            expYearSelect.innerHTML = '<option value="all">Semua Tahun</option>';
-
-            for (let y = currentYear - 2; y <= currentYear + 2; y++) {
-                const opt = document.createElement('option');
-                opt.value = y;
-                opt.textContent = y;
-                yearSelect.appendChild(opt);
-
-                const histOpt = document.createElement('option');
-                histOpt.value = String(y);
-                histOpt.textContent = y;
-                histYearSelect.appendChild(histOpt);
-
-                const expOpt = document.createElement('option');
-                expOpt.value = String(y);
-                expOpt.textContent = y;
-                expYearSelect.appendChild(expOpt);
-            }
-
-            monthSelect.value = selectedMonth;
-            yearSelect.value = selectedYear;
-            histMonthSelect.value = historyFilterMonth;
-            histYearSelect.value = historyFilterYear;
-            expMonthSelect.value = expenseFilterMonth;
-            expYearSelect.value = expenseFilterYear;
-
-            const dayNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-            const todayFormatted = `${dayNames[now.getDay()]}, ${now.getDate()} ${MONTH_NAMES[now.getMonth()]} ${now.getFullYear()}`;
-            document.getElementById('today-date-text').textContent = todayFormatted;
-            document.getElementById('footer-year').textContent = currentYear;
-
-            monthSelect.addEventListener('change', (e) => {
-                selectedMonth = parseInt(e.target.value, 10);
-                historyFilterMonth = String(selectedMonth);
-                histMonthSelect.value = historyFilterMonth;
-                expenseFilterMonth = String(selectedMonth);
-                expMonthSelect.value = expenseFilterMonth;
-                renderAll();
-            });
-
-            yearSelect.addEventListener('change', (e) => {
-                selectedYear = parseInt(e.target.value, 10);
-                historyFilterYear = String(selectedYear);
-                histYearSelect.value = historyFilterYear;
-                expenseFilterYear = String(selectedYear);
-                expYearSelect.value = expenseFilterYear;
-                renderAll();
-            });
-
-            histMonthSelect.addEventListener('change', (e) => {
-                historyFilterMonth = e.target.value;
-                renderHistoryTable();
-            });
-
-            histYearSelect.addEventListener('change', (e) => {
-                historyFilterYear = e.target.value;
-                renderHistoryTable();
-            });
-
-            expMonthSelect.addEventListener('change', (e) => {
-                expenseFilterMonth = e.target.value;
-                renderExpenseTable();
-            });
-
-            expYearSelect.addEventListener('change', (e) => {
-                expenseFilterYear = e.target.value;
-                renderExpenseTable();
-            });
-
-            updateLayoutButtonsUI();
-        }
-
-        function resetToCurrentPeriod() {
-            const freshNow = new Date();
-            selectedMonth = freshNow.getMonth();
-            selectedYear = freshNow.getFullYear();
-            document.getElementById('filter-month').value = selectedMonth;
-            document.getElementById('filter-year').value = selectedYear;
-
-            historyFilterMonth = String(selectedMonth);
-            historyFilterYear = String(selectedYear);
-            document.getElementById('history-filter-month').value = historyFilterMonth;
-            document.getElementById('history-filter-year').value = historyFilterYear;
-
-            expenseFilterMonth = String(selectedMonth);
-            expenseFilterYear = String(selectedYear);
-            document.getElementById('expense-filter-month').value = expenseFilterMonth;
-            document.getElementById('expense-filter-year').value = expenseFilterYear;
-
-            renderAll();
-            showToast(`Menampilkan periode berjalan: ${MONTH_NAMES[selectedMonth]} ${selectedYear}`, 'info');
-        }
-
-        function setHistoryToCurrentMonth() {
-            const freshNow = new Date();
-            historyFilterMonth = String(freshNow.getMonth());
-            historyFilterYear = String(freshNow.getFullYear());
-            document.getElementById('history-filter-month').value = historyFilterMonth;
-            document.getElementById('history-filter-year').value = historyFilterYear;
-            renderHistoryTable();
-        }
-
-        function setHistoryToAll() {
-            historyFilterMonth = 'all';
-            historyFilterYear = 'all';
-            document.getElementById('history-filter-month').value = 'all';
-            document.getElementById('history-filter-year').value = 'all';
-            renderHistoryTable();
-        }
-
-        function setExpenseToCurrentMonth() {
-            const freshNow = new Date();
-            expenseFilterMonth = String(freshNow.getMonth());
-            expenseFilterYear = String(freshNow.getFullYear());
-            document.getElementById('expense-filter-month').value = expenseFilterMonth;
-            document.getElementById('expense-filter-year').value = expenseFilterYear;
-            renderExpenseTable();
-        }
-
-        function setExpenseToAll() {
-            expenseFilterMonth = 'all';
-            expenseFilterYear = 'all';
-            document.getElementById('expense-filter-month').value = 'all';
-            document.getElementById('expense-filter-year').value = 'all';
-            renderExpenseTable();
-        }
-
-        function setRoomLayout(mode) {
-            roomLayoutMode = mode;
-            localStorage.setItem(STORAGE_KEYS.LAYOUT, mode);
-            updateLayoutButtonsUI();
-            renderRooms();
-        }
-
-        function updateLayoutButtonsUI() {
-            const btnDetail = document.getElementById('btn-view-detail');
-            const btnSmall = document.getElementById('btn-view-small');
-            const container = document.getElementById('rooms-container');
-
-            if (roomLayoutMode === 'detail') {
-                btnDetail.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white text-indigo-700 shadow-sm';
-                btnSmall.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-600 hover:text-slate-900';
-                container.className = 'grid grid-cols-1 md:grid-cols-2 gap-5';
-            } else {
-                btnSmall.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer bg-white text-indigo-700 shadow-sm';
-                btnDetail.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer text-slate-600 hover:text-slate-900';
-                container.className = 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5';
-            }
-        }
-
-        // --- 5. PERHITUNGAN STATUS PEMBAYARAN, TUNGGAKAN & JATUH TEMPO ---
-        function getPreviousMonthsArrears(room, year, monthIndex) {
-            if (room.status === 'empty') return { totalArrears: 0, breakdown: [] };
-
-            const price = Number(room.price) || 0;
-            if (price <= 0) return { totalArrears: 0, breakdown: [] };
-
-            let earliestPeriod = getPeriodKey(year, monthIndex);
-            paymentsData.forEach(p => {
-                if (p.period && p.period < earliestPeriod) earliestPeriod = p.period;
-            });
-            expensesData.forEach(e => {
-                if (e.period && e.period < earliestPeriod) earliestPeriod = e.period;
-            });
-
-            const [startY, startM] = earliestPeriod.split('-').map(Number);
-            let cursorY = startY;
-            let cursorM = startM - 1;
-            let totalArrears = 0;
-            const breakdown = [];
-
-            while (cursorY < year || (cursorY === year && cursorM < monthIndex)) {
-                const pKey = getPeriodKey(cursorY, cursorM);
-                const paidInPeriod = paymentsData
-                    .filter(p => p.roomId === room.id && p.period === pKey)
-                    .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-
-                const unpaidInPeriod = Math.max(0, price - paidInPeriod);
-                if (unpaidInPeriod > 0) {
-                    totalArrears += unpaidInPeriod;
-                    breakdown.push({
-                        period: pKey,
-                        label: `${MONTH_NAMES[cursorM]} ${cursorY}`,
-                        unpaid: unpaidInPeriod
-                    });
-                }
-
-                cursorM++;
-                if (cursorM > 11) {
-                    cursorM = 0;
-                    cursorY++;
-                }
-            }
-
-            return { totalArrears, breakdown };
-        }
-
-        function getRoomPaymentSummary(room, periodKey) {
-            const [yStr, mStr] = periodKey.split('-');
-            const pYear = parseInt(yStr, 10);
-            const pMonthIdx = parseInt(mStr, 10) - 1;
-
-            const roomPayments = paymentsData.filter(p => p.roomId === room.id && p.period === periodKey);
-            const totalPaid = roomPayments.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-            const price = Number(room.price) || 0;
-
-            const arrearsInfo = getPreviousMonthsArrears(room, pYear, pMonthIdx);
-            const previousArrears = arrearsInfo.totalArrears;
-            const totalDue = price + previousArrears;
-
-            const remaining = Math.max(0, totalDue - totalPaid);
-            const percentage = totalDue > 0 ? Math.min(100, Math.round((totalPaid / totalDue) * 100)) : (totalPaid > 0 ? 100 : 0);
-
-            let payStatus = 'unpaid';
-            if (room.status === 'empty') {
-                payStatus = 'empty';
-            } else if (totalPaid >= totalDue && totalDue > 0) {
-                payStatus = 'paid';
-            } else if (totalPaid > 0) {
-                payStatus = 'partial';
-            }
-
-            return {
-                totalPaid,
-                remaining,
-                percentage,
-                payStatus,
-                paymentsCount: roomPayments.length,
-                previousArrears,
-                arrearsBreakdown: arrearsInfo.breakdown,
-                totalDue
-            };
-        }
-
-        function getDueDateInfo(dueDay, payStatus) {
-            if (payStatus === 'empty' || payStatus === 'paid') return null;
-
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-
-            const maxDaysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
-            const safeDueDay = Math.min(Math.max(1, Number(dueDay) || 1), maxDaysInMonth);
-            const dueDate = new Date(selectedYear, selectedMonth, safeDueDay);
-            dueDate.setHours(0, 0, 0, 0);
-
-            const diffTime = dueDate.getTime() - today.getTime();
-            const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
-
-            if (diffDays < 0) {
-                return {
-                    label: `Terlambat ${Math.abs(diffDays)} hari (Tgl ${safeDueDay})`,
-                    shortLabel: `Telat ${Math.abs(diffDays)}h`,
-                    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
-                    icon: 'fa-circle-exclamation'
-                };
-            } else if (diffDays === 0) {
-                return {
-                    label: `Jatuh Tempo Hari Ini! (Tgl ${safeDueDay})`,
-                    shortLabel: 'Hari Ini!',
-                    badgeClass: 'bg-amber-100 text-amber-800 border-amber-300 font-semibold',
-                    icon: 'fa-bell'
-                };
-            } else if (diffDays <= 5) {
-                return {
-                    label: `H-${diffDays} jatuh tempo (Tgl ${safeDueDay})`,
-                    shortLabel: `H-${diffDays}`,
-                    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
-                    icon: 'fa-clock'
-                };
-            }
-
-            return {
-                label: `Jatuh tempo tgl ${safeDueDay}`,
-                shortLabel: `Tgl ${safeDueDay}`,
-                badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
-                icon: 'fa-calendar-day'
-            };
-        }
-
-        // --- 6. RENDER UTAMA (STATISTIK, KARTU KAMAR, RIWAYAT, & PENGELUARAN) ---
-        function renderAll() {
-            const periodKey = getPeriodKey(selectedYear, selectedMonth);
-            const periodLabel = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
-            document.getElementById('period-label-badge').textContent = periodLabel;
-            document.getElementById('rooms-section-title').textContent = `Status ${roomsData.length} Kamar Kost`;
-
-            renderStats(periodKey);
-            renderRooms(periodKey);
-            renderHistoryTable();
-            renderExpenseTable();
-        }
-
-        function renderStats(periodKey) {
-            const totalRooms = roomsData.length;
-            let occupiedCount = 0;
-            let emptyCount = 0;
-            let totalPaidAmount = 0;
-            let paidRoomCount = 0;
-            let partialRoomCount = 0;
-            let unpaidRoomCount = 0;
-            let totalRemainingAmount = 0;
-
-            roomsData.forEach(room => {
-                if (room.status === 'empty') {
-                    emptyCount++;
-                } else {
-                    occupiedCount++;
-                    const summary = getRoomPaymentSummary(room, periodKey);
-                    totalPaidAmount += summary.totalPaid;
-                    totalRemainingAmount += summary.remaining;
-
-                    if (summary.payStatus === 'paid') {
-                        paidRoomCount++;
-                    } else if (summary.payStatus === 'partial') {
-                        partialRoomCount++;
-                        unpaidRoomCount++;
-                    } else {
-                        unpaidRoomCount++;
-                    }
-                }
-            });
-
-            // Hitung pengeluaran utilities pada periode terpilih
-            const periodExpenses = expensesData.filter(exp => exp.period === periodKey);
-            const totalExpenseAmount = periodExpenses.reduce((sum, exp) => sum + (Number(exp.amount) || 0), 0);
-            const netProfitAmount = totalPaidAmount - totalExpenseAmount;
-
-            document.getElementById('stat-occupied').textContent = `${occupiedCount} / ${totalRooms}`;
-            document.getElementById('stat-empty-note').textContent = emptyCount > 0 ? `${emptyCount} kamar kosong` : 'Semua kamar terisi penuh';
-
-            document.getElementById('stat-paid-amount').textContent = formatRupiah(totalPaidAmount);
-            document.getElementById('stat-paid-count').textContent = `${paidRoomCount} Lunas • ${partialRoomCount} Cicil`;
-
-            document.getElementById('stat-expense-amount').textContent = formatRupiah(totalExpenseAmount);
-            document.getElementById('stat-expense-count').textContent = `${periodExpenses.length} Item Utilities`;
-
-            const netProfitEl = document.getElementById('stat-net-profit');
-            netProfitEl.textContent = formatRupiah(netProfitAmount);
-            netProfitEl.className = `text-base sm:text-[17px] font-bold mt-0.5 leading-snug break-words ${netProfitAmount < 0 ? 'text-rose-600' : 'text-indigo-600'}`;
-
-            document.getElementById('stat-unpaid-amount').textContent = formatRupiah(totalRemainingAmount);
-            document.getElementById('stat-unpaid-count').textContent = `${unpaidRoomCount} Kamar belum lunas`;
-        }
-
-        function renderRooms(periodKey = getPeriodKey(selectedYear, selectedMonth)) {
-            const container = document.getElementById('rooms-container');
-            container.innerHTML = '';
-
-            if (roomsData.length === 0) {
-                container.innerHTML = `
-                    <div class="col-span-full bg-white border-2 border-dashed border-slate-300 rounded-2xl p-8 text-center">
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto text-xl mb-3">
-                            <i class="fa-solid fa-door-open"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-800 text-base">Belum Ada Kamar Terdaftar</h3>
-                        <p class="text-xs text-slate-500 mt-1 mb-4">Klik tombol "+ Tambah Kamar" untuk mulai menambahkan kamar kost Anda.</p>
-                        <button onclick="openAddRoomModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition cursor-pointer">
-                            + Tambah Kamar Pertama
-                        </button>
-                    </div>
-                `;
-                return;
-            }
-
-            roomsData.forEach((room, index) => {
-                const summary = getRoomPaymentSummary(room, periodKey);
-                const dueInfo = getDueDateInfo(room.dueDay, summary.payStatus);
-
-                if (roomLayoutMode === 'small') {
-                    container.appendChild(createSmallRoomCard(room, index, summary, dueInfo));
-                } else {
-                    container.appendChild(createDetailRoomCard(room, index, summary, dueInfo));
-                }
-            });
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const nextTheme = isDark ? 'light' : 'dark';
+            localStorage.setItem(STORAGE_KEYS.THEME, nextTheme);
+            applyTheme(nextTheme);
+            showToast(nextTheme === 'dark' ? 'Mode Gelap aktif' : 'Mode Terang aktif', 'info');
         }
 
         function createDetailRoomCard(room, index, summary, dueInfo) {
             const card = document.createElement('div');
             const roomNumLabel = String(index + 1).padStart(2, '0');
 
-            let borderClass = 'border-slate-200';
+            let borderClass = 'border-slate-200 dark:border-slate-800';
+            let accentClass = 'border-l-4 border-l-slate-300 dark:border-l-slate-600';
             let statusBadge = '';
 
             if (summary.payStatus === 'empty') {
-                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">Kamar Kosong</span>`;
+                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Kamar Kosong</span>`;
             } else if (summary.payStatus === 'paid') {
-                borderClass = 'border-emerald-200';
-                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Lunas</span>`;
+                borderClass = 'border-emerald-200/80 dark:border-emerald-900/60';
+                accentClass = 'border-l-4 border-l-emerald-500';
+                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1"><i class="fa-solid fa-circle-check"></i> Lunas</span>`;
             } else if (summary.payStatus === 'partial') {
-                borderClass = 'border-amber-300';
-                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1"><i class="fa-solid fa-chart-pie"></i> Cicil (${summary.percentage}%)</span>`;
+                borderClass = 'border-amber-300/80 dark:border-amber-900/60';
+                accentClass = 'border-l-4 border-l-amber-500';
+                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1"><i class="fa-solid fa-chart-pie"></i> Cicil (${summary.percentage}%)</span>`;
             } else {
-                borderClass = 'border-rose-200';
-                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 flex items-center gap-1"><i class="fa-solid fa-circle-xmark"></i> Belum Bayar</span>`;
+                borderClass = 'border-rose-200/80 dark:border-rose-900/60';
+                accentClass = 'border-l-4 border-l-rose-500';
+                statusBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center gap-1"><i class="fa-solid fa-circle-xmark"></i> Belum Bayar</span>`;
             }
 
-            card.className = `bg-white rounded-2xl border ${borderClass} shadow-sm p-5 flex flex-col justify-between transition hover:shadow-md`;
-
-            if (room.status === 'empty') {
-                card.innerHTML = `
-                    <div>
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="flex items-center gap-3">
-                                <div class="w-11 h-11 rounded-xl bg-slate-100 text-slate-500 font-bold flex items-center justify-center text-base">
-                                    ${roomNumLabel}
-                                </div>
-                                <div>
-                                    <h3 class="font-bold text-slate-900 text-base">${escapeHtml(room.name)}</h3>
-                                    <p class="text-xs text-slate-500">Tarif: ${formatRupiah(room.price)} / bln</p>
-                                </div>
-                            </div>
-                            ${statusBadge}
-                        </div>
-
-                        <div class="my-5 py-6 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-center">
-                            <p class="text-sm font-medium text-slate-600">Kamar sedang kosong</p>
-                            <p class="text-xs text-slate-400 mt-0.5">Klik Edit untuk mengisi data penghuni baru</p>
-                        </div>
-                    </div>
-
-                    <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
-                        <button onclick="openEditModal('${room.id}')" class="px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-xl border border-indigo-200 transition flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-user-plus"></i>
-                            <span>Isi Penghuni / Edit</span>
-                        </button>
-                    </div>
-                `;
-                return card;
-            }
-
-            const progressBarColor = summary.payStatus === 'paid' ? 'bg-emerald-500' : (summary.payStatus === 'partial' ? 'bg-amber-500' : 'bg-slate-200');
-
-            card.innerHTML = `
-                <div>
-                    <!-- Header Kartu -->
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="flex items-center gap-3">
-                            <div class="w-11 h-11 rounded-xl ${summary.payStatus === 'paid' ? 'bg-emerald-600 text-white' : 'bg-indigo-600 text-white'} font-bold flex items-center justify-center text-base shadow-xs">
-                                ${roomNumLabel}
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h3 class="font-bold text-slate-900 text-base">${escapeHtml(room.name)}</h3>
-                                    ${dueInfo ? `<span class="text-[11px] px-2 py-0.5 rounded-md border ${dueInfo.badgeClass} flex items-center gap-1"><i class="fa-solid ${dueInfo.icon}"></i> ${dueInfo.label}</span>` : ''}
-                                </div>
-                                <p class="text-sm font-semibold text-slate-700 mt-0.5">${escapeHtml(room.tenantName)}</p>
-                            </div>
-                        </div>
-                        ${statusBadge}
-                    </div>
-
-                    <!-- Info Harga & Kontak -->
-                    <div class="mt-4 grid grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-100 text-xs">
-                        <div>
-                            <span class="text-slate-400 block">Total Tagihan Bulan Ini</span>
-                            <span class="font-bold text-slate-800 text-sm">${formatRupiah(summary.totalDue)}</span>
-                            ${summary.previousArrears > 0 ? `<span class="text-[10px] font-semibold text-rose-600 block mt-0.5">+ Tunggakan lalu ${formatRupiah(summary.previousArrears)}</span>` : ''}
-                        </div>
-                        <div>
-                            <span class="text-slate-400 block">WhatsApp Penghuni</span>
-                            <span class="font-medium text-slate-700">${escapeHtml(room.tenantPhone || '-')}</span>
-                        </div>
-                    </div>
-
-                    <!-- Progress Bar Cicilan / Pelunasan -->
-                    <div class="mt-4 space-y-1.5">
-                        <div class="flex items-center justify-between text-xs">
-                            <span class="text-slate-500">Terbayar: <strong class="text-emerald-600">${formatRupiah(summary.totalPaid)}</strong></span>
-                            <span class="text-slate-500">Sisa: <strong class="${summary.remaining > 0 ? 'text-rose-600' : 'text-slate-700'}">${formatRupiah(summary.remaining)}</strong></span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
-                            <div class="${progressBarColor} h-full rounded-full transition-all duration-300" style="width: ${summary.percentage}%"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tombol Aksi -->
-                <div class="mt-5 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                    <button onclick="openPaymentModal('${room.id}')" class="flex-1 min-w-[130px] px-3.5 py-2.5 ${summary.payStatus === 'paid' ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200' : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'} text-xs font-semibold rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid ${summary.payStatus === 'paid' ? 'fa-plus-circle' : 'fa-money-bill-wave'}"></i>
-                        <span>${summary.payStatus === 'paid' ? 'Tambah Bayar' : 'Bayar / Cicil'}</span>
-                    </button>
-
-                    <div class="flex items-center gap-2">
-                        <button onclick="sendWhatsAppReminder('${room.id}')" class="px-3.5 py-2.5 bg-green-50 hover:bg-green-100 text-green-700 text-xs font-semibold rounded-xl border border-green-200 transition flex items-center gap-1.5 cursor-pointer" title="Kirim Pesan WhatsApp">
-                            <i class="fa-brands fa-whatsapp text-sm"></i>
-                            <span>WA</span>
-                        </button>
-
-                        <button onclick="openEditModal('${room.id}')" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="Edit Kamar & Penghuni">
-                            <i class="fa-solid fa-pen"></i>
-                            <span>Edit</span>
-                        </button>
-                    </div>
-                </div>
-            `;
-
-            return card;
-        }
-
+            card.className = `bg-white/95 dark:bg-slate-900/95 rounded-2xl border ${borderClass} ${accentClass} shadow-sm p-5 flex flex-col justify-between transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5`;
+<!-- ... existing code ... -->
         function createSmallRoomCard(room, index, summary, dueInfo) {
             const card = document.createElement('div');
             const roomNumLabel = String(index + 1).padStart(2, '0');
 
-            let badgeBg = 'bg-rose-50 text-rose-700 border-rose-200';
+            let badgeBg = 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800';
             let badgeText = 'Belum';
             let iconBg = 'bg-indigo-600 text-white';
+            let accentClass = 'border-l-4 border-l-rose-500';
 
             if (summary.payStatus === 'empty') {
-                badgeBg = 'bg-slate-100 text-slate-600 border-slate-200';
+                badgeBg = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
                 badgeText = 'Kosong';
-                iconBg = 'bg-slate-200 text-slate-600';
+                iconBg = 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200';
+                accentClass = 'border-l-4 border-l-slate-300 dark:border-l-slate-600';
             } else if (summary.payStatus === 'paid') {
-                badgeBg = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                badgeBg = 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
                 badgeText = 'Lunas';
                 iconBg = 'bg-emerald-600 text-white';
+                accentClass = 'border-l-4 border-l-emerald-500';
             } else if (summary.payStatus === 'partial') {
-                badgeBg = 'bg-amber-50 text-amber-700 border-amber-200';
+                badgeBg = 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800';
                 badgeText = `Cicil ${summary.percentage}%`;
                 iconBg = 'bg-amber-500 text-white';
+                accentClass = 'border-l-4 border-l-amber-500';
             }
 
-            card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 flex flex-col justify-between hover:shadow-md transition';
-
-            card.innerHTML = `
-                <div>
-                    <div class="flex items-center justify-between gap-1.5 mb-2.5">
-                        <div class="w-8 h-8 rounded-lg ${iconBg} font-bold text-xs flex items-center justify-center shrink-0">
-                            ${roomNumLabel}
-                        </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeBg} truncate">
-                            ${badgeText}
-                        </span>
-                    </div>
-
-                    <h3 class="font-bold text-slate-900 text-sm truncate" title="${escapeHtml(room.name)}">${escapeHtml(room.name)}</h3>
-                    <p class="text-xs text-slate-600 font-medium truncate mt-0.5" title="${escapeHtml(room.tenantName || 'Kosong')}">
-                        ${room.status === 'empty' ? '<span class="italic text-slate-400">Belum terisi</span>' : escapeHtml(room.tenantName)}
-                    </p>
-
-                    <div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                        <span class="font-semibold text-slate-700" title="${summary.previousArrears > 0 ? `Termasuk tunggakan ${formatRupiah(summary.previousArrears)}` : ''}">${formatCompactRupiah(summary.totalDue)}${summary.previousArrears > 0 ? ' <span class="text-rose-600 font-bold">+Tgk</span>' : ''}</span>
-                        ${dueInfo ? `<span class="text-[10px] px-1.5 py-0.5 rounded border ${dueInfo.badgeClass}">${dueInfo.shortLabel}</span>` : ''}
-                    </div>
-                </div>
-
-                <div class="mt-3 pt-2 border-t border-slate-100 grid grid-cols-3 gap-1.5">
-                    <button onclick="${room.status === 'empty' ? `openEditModal('${room.id}')` : `openPaymentModal('${room.id}')`}" class="py-1.5 rounded-lg ${room.status === 'empty' ? 'bg-slate-100 text-slate-400' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'} text-xs flex items-center justify-center transition cursor-pointer" title="${room.status === 'empty' ? 'Kamar Kosong' : 'Input Bayar / Cicil'}">
-                        <i class="fa-solid fa-money-bill-wave"></i>
-                    </button>
-                    <button onclick="${room.status === 'empty' ? `openEditModal('${room.id}')` : `sendWhatsAppReminder('${room.id}')`}" class="py-1.5 rounded-lg ${room.status === 'empty' ? 'bg-slate-100 text-slate-400' : 'bg-green-50 hover:bg-green-100 text-green-700 border border-green-200'} text-xs flex items-center justify-center transition cursor-pointer" title="${room.status === 'empty' ? 'Kamar Kosong' : 'Kirim WA'}">
-                        <i class="fa-brands fa-whatsapp"></i>
-                    </button>
-                    <button onclick="openEditModal('${room.id}')" class="py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs flex items-center justify-center transition cursor-pointer" title="Edit Kamar">
-                        <i class="fa-solid fa-pen"></i>
-                    </button>
-                </div>
-            `;
-
-            return card;
-        }
-
-        function renderHistoryTable() {
-            const tbody = document.getElementById('history-table-body');
-            const summaryBadge = document.getElementById('history-summary-badge');
-
-            const filtered = paymentsData.filter(item => {
-                if (!item.period) return false;
-                const [y, m] = item.period.split('-');
-                const mIdxStr = String(parseInt(m, 10) - 1);
-
-                const matchYear = (historyFilterYear === 'all') || (y === historyFilterYear);
-                const matchMonth = (historyFilterMonth === 'all') || (mIdxStr === historyFilterMonth);
-                return matchYear && matchMonth;
-            });
-
-            // Urutkan terbaru di atas
-            filtered.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-            const totalFilteredNominal = filtered.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
-            summaryBadge.textContent = `${filtered.length} Transaksi • ${formatRupiah(totalFilteredNominal)}`;
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="py-10 px-5 text-center text-slate-400 text-xs">
-                            <i class="fa-regular fa-folder-open text-2xl mb-2 block text-slate-300"></i>
-                            Belum ada riwayat pembayaran pada filter bulan/tahun yang dipilih.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(item => `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-3.5 px-5 whitespace-nowrap text-xs font-medium text-slate-700">
-                        ${formatDisplayDate(item.date)}
-                    </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap">
-                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-100">
-                            ${formatPeriodLabel(item.period)}
-                        </span>
-                    </td>
-                    <td class="py-3.5 px-5">
-                        <div class="font-semibold text-slate-800 text-xs sm:text-sm">${escapeHtml(item.roomName)}</div>
-                        <div class="text-xs text-slate-500">${escapeHtml(item.tenantName || '-')}</div>
-                    </td>
-                    <td class="py-3.5 px-5 text-xs text-slate-600">
-                        ${escapeHtml(item.note || 'Pembayaran Sewa')}
-                    </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-right font-bold text-emerald-600 text-xs sm:text-sm">
-                        ${formatRupiah(item.amount)}
-                    </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-center">
-                        <button onclick="promptDeletePayment('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition inline-flex items-center justify-center cursor-pointer" title="Hapus Transaksi Ini">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        function getCategoryBadgeHtml(category) {
-            const styles = {
-                'Listrik PLN': 'bg-amber-50 text-amber-700 border-amber-200 fa-bolt',
-                'Air PDAM': 'bg-sky-50 text-sky-700 border-sky-200 fa-droplet',
-                'Internet WiFi': 'bg-indigo-50 text-indigo-700 border-indigo-200 fa-wifi',
-                'Kebersihan & Sampah': 'bg-emerald-50 text-emerald-700 border-emerald-200 fa-broom',
-                'Perbaikan & Maintenance': 'bg-rose-50 text-rose-700 border-rose-200 fa-screwdriver-wrench',
-                'Lainnya': 'bg-slate-100 text-slate-700 border-slate-200 fa-box-open'
-            };
-            const raw = styles[category] || styles['Lainnya'];
-            const parts = raw.split(' ');
-            const iconClass = parts.pop();
-            const colorClasses = parts.join(' ');
-            return `<span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-md border ${colorClasses}"><i class="fa-solid ${iconClass}"></i> ${escapeHtml(category)}</span>`;
-        }
-
-        function renderExpenseTable() {
-            const tbody = document.getElementById('expense-table-body');
-            const summaryBadge = document.getElementById('expense-summary-badge');
-
-            const filtered = expensesData.filter(item => {
-                if (!item.period) return false;
-                const [y, m] = item.period.split('-');
-                const mIdxStr = String(parseInt(m, 10) - 1);
-
-                const matchYear = (expenseFilterYear === 'all') || (y === expenseFilterYear);
-                const matchMonth = (expenseFilterMonth === 'all') || (mIdxStr === expenseFilterMonth);
-                return matchYear && matchMonth;
-            });
-
-            filtered.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-            const totalExpense = filtered.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
-            summaryBadge.textContent = `${filtered.length} Item • ${formatRupiah(totalExpense)}`;
-
-            if (filtered.length === 0) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="6" class="py-8 px-5 text-center text-slate-400 text-xs">
-                            <i class="fa-solid fa-bolt text-xl mb-1.5 block text-slate-300"></i>
-                            Belum ada pengeluaran utilities (Listrik, Air, WiFi, dll) pada filter bulan/tahun yang dipilih.
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
-
-            tbody.innerHTML = filtered.map(item => `
-                <tr class="hover:bg-slate-50/80 transition">
-                    <td class="py-3.5 px-5 whitespace-nowrap text-xs font-medium text-slate-700">
-                        ${formatDisplayDate(item.date)}
-                    </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap">
-                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-md bg-orange-50 text-orange-700 border border-orange-100">
-                            ${formatPeriodLabel(item.period)}
-                        </span>
-                    </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap">
-                        ${getCategoryBadgeHtml(item.category)}
-                    </td>
-                    <td class="py-3.5 px-5 text-xs text-slate-600">
-                        ${escapeHtml(item.note || '-')}
-                    </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-right font-bold text-orange-600 text-xs sm:text-sm">
-                        ${formatRupiah(item.amount)}
-                    </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap text-center">
-                        <button onclick="promptDeleteExpense('${item.id}')" class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition inline-flex items-center justify-center cursor-pointer" title="Hapus Pengeluaran Ini">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
-        }
-
-        // --- 6B. MODAL CATAT & HAPUS BIAYA PENGELUARAN KOST ---
-        function openExpenseModal() {
-            document.getElementById('expense-modal-subtitle').textContent = `Periode Tagihan: ${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
-            document.getElementById('expense-category').value = 'Listrik PLN';
-            document.getElementById('expense-amount').value = '';
-            document.getElementById('expense-date').value = formatDateInput(new Date());
-            document.getElementById('expense-note').value = '';
-
-            const modal = document.getElementById('expense-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeExpenseModal() {
-            const modal = document.getElementById('expense-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        document.getElementById('expense-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const category = document.getElementById('expense-category').value;
-            const amount = parseInt(document.getElementById('expense-amount').value, 10) || 0;
-            const date = document.getElementById('expense-date').value;
-            const note = document.getElementById('expense-note').value.trim();
-
-            if (amount <= 0) {
-                showToast('Masukkan nominal pengeluaran yang valid!', 'warning');
-                return;
-            }
-
-            const periodKey = getPeriodKey(selectedYear, selectedMonth);
-            const newExpense = {
-                id: 'exp-' + Date.now(),
-                period: periodKey,
-                category,
-                amount,
-                date,
-                note: note || `Biaya ${category}`
-            };
-
-            expensesData.push(newExpense);
-            saveData(true);
-            closeExpenseModal();
-            renderAll();
-            showToast(`Pengeluaran ${category} (${formatRupiah(amount)}) berhasil dicatat!`, 'success');
-        });
-
-        function promptDeleteExpense(expenseId) {
-            const expense = expensesData.find(e => e.id === expenseId);
-            if (!expense) return;
-
-            document.getElementById('confirm-modal-title').textContent = 'Hapus Pengeluaran Ini?';
-            document.getElementById('confirm-modal-desc').textContent = `Biaya ${expense.category} sebesar ${formatRupiah(expense.amount)} akan dihapus dan laba bersih akan dihitung ulang.`;
-
-            pendingConfirmAction = () => {
-                expensesData = expensesData.filter(e => e.id !== expenseId);
-                saveData(true);
-                closeConfirmModal();
-                renderAll();
-                showToast('Catatan pengeluaran berhasil dihapus.', 'info');
-            };
-
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        // --- 7. MODAL TAMBAH KAMAR BARU ---
-        function openAddRoomModal() {
-            const nextNum = String(roomsData.length + 1).padStart(2, '0');
-            document.getElementById('add-room-name').value = `Kamar ${nextNum}`;
-            document.getElementById('add-room-status').value = 'occupied';
-            document.getElementById('add-tenant-name').value = '';
-            document.getElementById('add-tenant-phone').value = '';
-            document.getElementById('add-room-price').value = 1100000;
-            document.getElementById('add-room-due').value = 5;
-            toggleAddTenantFields();
-
-            const modal = document.getElementById('add-room-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeAddRoomModal() {
-            const modal = document.getElementById('add-room-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function toggleAddTenantFields() {
-            const status = document.getElementById('add-room-status').value;
-            const group = document.getElementById('add-tenant-fields-group');
-            group.style.opacity = status === 'empty' ? '0.45' : '1';
-        }
-
-        document.getElementById('add-room-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const name = document.getElementById('add-room-name').value.trim();
-            const status = document.getElementById('add-room-status').value;
-            const tenantName = document.getElementById('add-tenant-name').value.trim();
-            const tenantPhone = document.getElementById('add-tenant-phone').value.trim();
-            const price = parseInt(document.getElementById('add-room-price').value, 10) || 0;
-            const dueDay = parseInt(document.getElementById('add-room-due').value, 10) || 1;
-
-            if (!name) {
-                showToast('Nama kamar wajib diisi!', 'warning');
-                return;
-            }
-            if (status === 'occupied' && !tenantName) {
-                showToast('Masukkan nama penghuni atau pilih status Kosong.', 'warning');
-                return;
-            }
-
-            const newRoom = {
-                id: 'room-' + Date.now(),
-                name,
-                status,
-                tenantName: status === 'occupied' ? tenantName : '',
-                tenantPhone: status === 'occupied' ? tenantPhone : '',
-                price,
-                dueDay: Math.min(31, Math.max(1, dueDay))
-            };
-
-            roomsData.push(newRoom);
-            saveData(true);
-            closeAddRoomModal();
-            renderAll();
-            showToast(`${newRoom.name} berhasil ditambahkan!`, 'success');
-        });
-
-        // --- 8. MODAL EDIT & HAPUS KAMAR ---
-        function openEditModal(roomId) {
-            const room = roomsData.find(r => r.id === roomId);
-            if (!room) return;
-
-            document.getElementById('edit-room-id').value = room.id;
-            document.getElementById('edit-modal-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-indigo-600"></i> <span>Edit ${escapeHtml(room.name)}</span>`;
-            document.getElementById('edit-room-name').value = room.name;
-            document.getElementById('edit-room-status').value = room.status;
-            document.getElementById('edit-tenant-name').value = room.tenantName || '';
-            document.getElementById('edit-tenant-phone').value = room.tenantPhone || '';
-            document.getElementById('edit-room-price').value = room.price || 0;
-            document.getElementById('edit-room-due').value = room.dueDay || 1;
-
-            toggleTenantFields();
-
-            const modal = document.getElementById('edit-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeEditModal() {
-            const modal = document.getElementById('edit-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function toggleTenantFields() {
-            const status = document.getElementById('edit-room-status').value;
-            const group = document.getElementById('tenant-fields-group');
-            group.style.opacity = status === 'empty' ? '0.45' : '1';
-        }
-
-        document.getElementById('edit-room-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const roomId = document.getElementById('edit-room-id').value;
-            const roomIndex = roomsData.findIndex(r => r.id === roomId);
-            if (roomIndex === -1) return;
-
-            const name = document.getElementById('edit-room-name').value.trim();
-            const status = document.getElementById('edit-room-status').value;
-            const tenantName = document.getElementById('edit-tenant-name').value.trim();
-            const tenantPhone = document.getElementById('edit-tenant-phone').value.trim();
-            const price = parseInt(document.getElementById('edit-room-price').value, 10) || 0;
-            const dueDay = parseInt(document.getElementById('edit-room-due').value, 10) || 1;
-
-            if (!name) {
-                showToast('Nama kamar tidak boleh kosong!', 'warning');
-                return;
-            }
-            if (status === 'occupied' && !tenantName) {
-                showToast('Nama penghuni wajib diisi jika status kamar Terisi.', 'warning');
-                return;
-            }
-
-            roomsData[roomIndex] = {
-                ...roomsData[roomIndex],
-                name,
-                status,
-                tenantName: status === 'occupied' ? tenantName : '',
-                tenantPhone: status === 'occupied' ? tenantPhone : '',
-                price,
-                dueDay: Math.min(31, Math.max(1, dueDay))
-            };
-
-            saveData(true);
-            closeEditModal();
-            renderAll();
-            showToast(`Data ${name} berhasil diperbarui!`, 'success');
-        });
-
-        function promptDeleteRoom() {
-            const roomId = document.getElementById('edit-room-id').value;
-            const room = roomsData.find(r => r.id === roomId);
-            if (!room) return;
-
-            document.getElementById('confirm-modal-title').textContent = `Hapus ${room.name}?`;
-            document.getElementById('confirm-modal-desc').textContent = 'Kamar ini akan dihapus dari daftar pemantauan kost Anda.';
-
-            pendingConfirmAction = () => {
-                roomsData = roomsData.filter(r => r.id !== roomId);
-                saveData(true);
-                closeConfirmModal();
-                closeEditModal();
-                renderAll();
-                showToast(`${room.name} telah dihapus.`, 'info');
-            };
-
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        // --- 9. MODAL PEMBAYARAN CUSTOM / CICILAN ---
-        function openPaymentModal(roomId) {
-            const room = roomsData.find(r => r.id === roomId);
-            if (!room || room.status === 'empty') return;
-
-            const periodKey = getPeriodKey(selectedYear, selectedMonth);
-            const summary = getRoomPaymentSummary(room, periodKey);
-            currentModalRemaining = summary.remaining > 0 ? summary.remaining : summary.totalDue;
-
-            document.getElementById('pay-room-id').value = room.id;
-            document.getElementById('pay-modal-subtitle').textContent = `${room.name} • ${room.tenantName} (${MONTH_NAMES[selectedMonth]} ${selectedYear})`;
-            document.getElementById('pay-summary-total').innerHTML = summary.previousArrears > 0
-                ? `${formatRupiah(summary.totalDue)} <span class="block text-[10px] font-normal text-rose-600">(Sewa ${formatRupiah(room.price)} + Tunggakan ${formatRupiah(summary.previousArrears)})</span>`
-                : formatRupiah(room.price);
-            document.getElementById('pay-summary-paid').textContent = formatRupiah(summary.totalPaid);
-            document.getElementById('pay-summary-remaining').textContent = formatRupiah(summary.remaining);
-
-            document.getElementById('pay-amount').value = summary.remaining > 0 ? summary.remaining : '';
-            document.getElementById('pay-date').value = formatDateInput(new Date());
-            document.getElementById('pay-note').value = summary.remaining > 0
-                ? (summary.previousArrears > 0 ? 'Bayar Sewa + Tunggakan' : (summary.totalPaid > 0 ? 'Pelunasan Sisa Sewa' : 'Pembayaran Sewa Kost'))
-                : 'Pembayaran Tambahan';
-
-            const modal = document.getElementById('payment-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closePaymentModal() {
-            const modal = document.getElementById('payment-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function fillHalfRemaining() {
-            const half = Math.max(1000, Math.round(currentModalRemaining / 2));
-            document.getElementById('pay-amount').value = half;
-            document.getElementById('pay-note').value = 'Cicilan / DP 50%';
-        }
-
-        function fillFullRemaining() {
-            document.getElementById('pay-amount').value = currentModalRemaining;
-            document.getElementById('pay-note').value = 'Pelunasan Sewa Kost';
-        }
-
-        document.getElementById('payment-form').addEventListener('submit', function(e) {
-            e.preventDefault();
-            const roomId = document.getElementById('pay-room-id').value;
-            const room = roomsData.find(r => r.id === roomId);
-            if (!room) return;
-
-            const amount = parseInt(document.getElementById('pay-amount').value, 10) || 0;
-            const date = document.getElementById('pay-date').value;
-            const note = document.getElementById('pay-note').value.trim() || 'Pembayaran Sewa';
-
-            if (amount <= 0) {
-                showToast('Masukkan nominal pembayaran yang valid!', 'warning');
-                return;
-            }
-
-            const periodKey = getPeriodKey(selectedYear, selectedMonth);
-            let remainingToAllocate = amount;
-
-            // Alokasikan pembayaran ke tunggakan bulan sebelumnya terlebih dahulu agar status bulan lalu ikut lunas
-            const arrearsInfo = getPreviousMonthsArrears(room, selectedYear, selectedMonth);
-            arrearsInfo.breakdown.forEach(item => {
-                if (remainingToAllocate <= 0) return;
-                const payForArrear = Math.min(remainingToAllocate, item.unpaid);
-                if (payForArrear > 0) {
-                    paymentsData.push({
-                        id: 'pay-tgk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
-                        roomId: room.id,
-                        roomName: room.name,
-                        tenantName: room.tenantName,
-                        period: item.period,
-                        amount: payForArrear,
-                        date,
-                        note: `${note} (Pelunasan Tunggakan ${item.label})`
-                    });
-                    remainingToAllocate -= payForArrear;
-                }
-            });
-
-            if (remainingToAllocate > 0) {
-                paymentsData.push({
-                    id: 'pay-' + Date.now(),
-                    roomId: room.id,
-                    roomName: room.name,
-                    tenantName: room.tenantName,
-                    period: periodKey,
-                    amount: remainingToAllocate,
-                    date,
-                    note
-                });
-            }
-
-            saveData(true);
-            closePaymentModal();
-            renderAll();
-            showToast(`Pembayaran ${formatRupiah(amount)} untuk ${room.name} tercatat!`, 'success');
-        });
-
-        // --- 10. HAPUS TRANSAKSI RIWAYAT ---
-        function promptDeletePayment(paymentId) {
-            const payment = paymentsData.find(p => p.id === paymentId);
-            if (!payment) return;
-
-            document.getElementById('confirm-modal-title').textContent = 'Hapus Transaksi Ini?';
-            document.getElementById('confirm-modal-desc').textContent = `Transaksi ${formatRupiah(payment.amount)} (${payment.roomName}) akan dihapus dan sisa tagihan kamar akan disesuaikan.`;
-
-            pendingConfirmAction = () => {
-                paymentsData = paymentsData.filter(p => p.id !== paymentId);
-                saveData(true);
-                closeConfirmModal();
-                renderAll();
-                showToast('Transaksi pembayaran berhasil dihapus.', 'info');
-            };
-
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            pendingConfirmAction = null;
-        }
-
-        document.getElementById('confirm-delete-btn').addEventListener('click', function() {
-            if (typeof pendingConfirmAction === 'function') {
-                pendingConfirmAction();
-            }
-        });
-
-        // --- 11. PENGINGAT WHATSAPP OTOMATIS (3 KONDISI + RINCIAN TUNGGAKAN) ---
-        function sendWhatsAppReminder(roomId) {
-            const room = roomsData.find(r => r.id === roomId);
-            if (!room || room.status === 'empty') return;
-
-            const waPhone = formatWhatsAppPhone(room.tenantPhone);
-            if (!waPhone) {
-                showToast(`Nomor WhatsApp ${room.tenantName} belum diisi!`, 'warning');
-                openEditModal(room.id);
-                return;
-            }
-
-            const periodKey = getPeriodKey(selectedYear, selectedMonth);
-            const periodLabel = `${MONTH_NAMES[selectedMonth]} ${selectedYear}`;
-            const summary = getRoomPaymentSummary(room, periodKey);
-
-            const arrearsText = summary.previousArrears > 0
-                ? `\n• Sewa ${periodLabel}: ${formatRupiah(room.price)}\n• Tunggakan Bulan Sebelumnya: *${formatRupiah(summary.previousArrears)}*`
-                : '';
-
-            let message = '';
-            if (summary.payStatus === 'paid') {
-                message = `Halo Kak *${room.tenantName}* (${room.name}),\n\nTerima kasih! Pembayaran kost periode *${periodLabel}* sebesar *${formatRupiah(summary.totalDue)}* sudah *LUNAS*.\n\nSalam,\nPengelola KostKu`;
-            } else if (summary.payStatus === 'partial') {
-                message = `Halo Kak *${room.tenantName}* (${room.name}),\n\nBerikut rincian pembayaran kost periode *${periodLabel}*:${arrearsText}\n• Total Tagihan: *${formatRupiah(summary.totalDue)}*\n• Sudah Masuk (Cicilan): *${formatRupiah(summary.totalPaid)}*\n• Sisa Tagihan: *${formatRupiah(summary.remaining)}*\n\nMohon konfirmasinya jika ada pelunasan ya Kak. Terima kasih!`;
-            } else {
-                message = `Halo Kak *${room.tenantName}* (${room.name}),\n\nSekadar mengingatkan untuk tagihan sewa kost periode *${periodLabel}* sebesar *${formatRupiah(summary.totalDue)}*${summary.previousArrears > 0 ? ` (termasuk tunggakan bulan sebelumnya sebesar *${formatRupiah(summary.previousArrears)}*)` : ''} (Jatuh tempo tanggal *${room.dueDay} ${periodLabel}*).\n\nJika sudah transfer mohon kirimkan buktinya ya Kak. Terima kasih!`;
-            }
-
-            const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(message)}`;
-            window.open(waUrl, '_blank', 'noopener,noreferrer');
-        }
-
+            card.className = `bg-white/95 dark:bg-slate-900/95 rounded-2xl border border-slate-200/80 dark:border-slate-800 ${accentClass} shadow-sm p-3.5 flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:-translate-y-0.5`;
+<!-- ... existing code ... -->
         // --- 12. JALANKAN APLIKASI SAAT HALAMAN SIAP ---
         window.addEventListener('DOMContentLoaded', () => {
+            initTheme();
             loadDataFromLocal();
             initPeriodControls();
             renderAll();
